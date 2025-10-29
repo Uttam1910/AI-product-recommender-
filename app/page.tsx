@@ -150,7 +150,7 @@ export default function Home() {
               <Button
                 onClick={handleRecommend}
                 disabled={loading || retryAfter !== null}
-                className="gap-2 px-8 h-12 font-semibold bg-gradient-to-r from-violet-500 to-violet-600 hover:from-violet-600 hover:to-violet-700 text-white shadow-lg shadow-violet-500/20"
+                className="gap-2 px-8 h-12 font-semibold bg-linear-to-r from-violet-500 to-violet-600 hover:from-violet-600 hover:to-violet-700 text-white shadow-lg shadow-violet-500/20"
                 size="lg"
               >
                 {loading ? (
@@ -208,7 +208,7 @@ export default function Home() {
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-slate-900 via-transparent to-transparent" />
                     {product.matchScore && (
                       <div className="absolute top-3 right-3 bg-violet-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
                         {product.matchScore}% match
@@ -276,8 +276,8 @@ export default function Home() {
         )}
 
         {!loading && recommendations.length === 0 && !query && (
-          <div className="rounded-xl border border-dashed border-slate-700/50 bg-gradient-to-br from-slate-800/30 to-slate-900/30 p-16 text-center backdrop-blur-sm">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/20 to-violet-600/20">
+          <div className="rounded-xl border border-dashed border-slate-700/50 bg-linear-to-br from-slate-800/30 to-slate-900/30 p-16 text-center backdrop-blur-sm">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-linear-to-br from-violet-500/20 to-violet-600/20">
               <Sparkles className="h-10 w-10 text-violet-400" />
             </div>
             <h3 className="text-2xl font-bold text-white">Start discovering products</h3>

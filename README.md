@@ -27,6 +27,36 @@ A production-ready Next.js application that uses Google Gemini AI to provide int
 - npm or yarn package manager
 - Google Gemini API key (free tier available)
 
+## 📸 Screenshots & 🎥 Demo
+
+### 🖼️ App Interface
+Here’s a look at the SmartFinder interface in action:
+
+| Home Screen | AI Recommendations | Product Details |
+|--------------|--------------------|-----------------|
+| ![Home Page](![alt text](image.png)) | ![Recommendations](![alt text](image-1.png)) | ![Product Details](![alt text](image-2.png)) |
+
+> 🧩 *You can replace the image paths above with your actual screenshot locations (for example, `/assets/ss1.png`).*
+
+---
+
+### 🎬 Live Demo
+
+Check out the demo video of SmartFinder in action:
+
+[![Watch the Demo](c:\Users\Uttam\AppData\Local\Packages\Microsoft.ScreenSketch_8wekyb3d8bbwe\TempState\Recordings\20251029-1602-58.5492177.mp4)
+
+> 📹 *Click the image or link above to view the demo video on YouTube.*
+
+---
+
+### 💡 Tips
+
+- Keep screenshots at **1280×720** or similar for best GitHub rendering.
+- Store them in `/public/screenshots/` or `/assets/` for easy referencing.
+- Use `.png` or `.webp` formats for clarity.
+
+
 ### Step 1: Get Your Google Gemini API Key
 
 1. Visit [Google AI Studio](https://aistudio.google.com/apikey)
@@ -160,53 +190,6 @@ Edit `app/globals.css` to change colors, fonts, and design tokens.
 ### Adjust AI Behavior
 
 Edit the prompt in `app/api/recommend/route.ts` to change how recommendations are generated.
-
-## Deployment
-
-### Deploy to Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Go to [Vercel](https://vercel.com)
-3. Import your repository
-4. Add environment variable: `GOOGLE_GENERATIVE_AI_API_KEY`
-5. Deploy!
-
-### Deploy to Other Platforms
-
-The app works on any platform that supports Next.js:
-- Netlify
-- AWS Amplify
-- Railway
-- Render
-- DigitalOcean
-
-## Performance Optimization
-
-- ✅ Image optimization with Next.js Image component
-- ✅ Efficient API caching
-- ✅ Optimized bundle size
-- ✅ Server-side rendering where possible
-- ✅ Lazy loading for product images
-
-## Troubleshooting
-
-### "API key not configured" Error
-
-- Check that `.env.local` exists in the root directory
-- Verify the `GOOGLE_GENERATIVE_AI_API_KEY` is set correctly
-- Restart the development server after adding the key
-
-### No Recommendations Returned
-
-- Try a more specific search query
-- Check browser console for error messages
-- Verify your API key is valid and has quota remaining
-
-### Images Not Loading
-
-- The app uses placeholder images by default
-- To use real images, update the `image` field in `lib/products.ts`
-- Ensure image URLs are publicly accessible
 
 ## API Rate Limits
 
