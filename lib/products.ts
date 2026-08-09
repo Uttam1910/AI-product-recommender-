@@ -1,4 +1,4 @@
-import { Product, RecommendedProduct } from "./types"
+import { Product, RecommendedProduct, HeadToHeadComparison, CommercialEditorialBadge } from "./types"
 
 export const products: Product[] = [
   {
@@ -11,7 +11,7 @@ export const products: Product[] = [
     reviewCount: 4280,
     specs: '6.7" Super Retina XDR, A17 Pro chip, 48MP Pro camera system, Titanium design',
     detailedSpecs: {
-      display: '6.7" Super Retina XDR OLED (120Hz ProMotion)',
+      display: '6.7" Super Retina XDR OLED (120Hz ProMotion, 2000 nits)',
       processor: "Apple A17 Pro (3nm)",
       gpu: "Apple 6-core GPU with Hardware Ray Tracing",
       ram: "8GB",
@@ -36,6 +36,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best overall flagship for iOS users & mobile creators",
     tags: ["smartphone", "apple", "iphone", "camera", "premium", "flagship", "ios", "pro"],
+    merchantName: "Apple Store Direct",
+    productUrl: "https://www.apple.com/iphone-15-pro/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 2,
@@ -72,6 +76,10 @@ export const products: Product[] = [
     ],
     bestFor: "Ultimate productivity & versatile zoom photography",
     tags: ["smartphone", "samsung", "android", "camera", "stylus", "s-pen", "ai", "flagship", "large-screen"],
+    merchantName: "Samsung Direct",
+    productUrl: "https://www.samsung.com/galaxy-s24-ultra/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 3,
@@ -108,6 +116,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best AI photography & pure Android experience under $1000",
     tags: ["smartphone", "google", "pixel", "camera", "ai", "android", "clean", "photo", "value-flagship"],
+    merchantName: "Google Store",
+    productUrl: "https://store.google.com/product/pixel_8_pro",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 4,
@@ -144,6 +156,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best flagship performance & ultra-fast charging on a budget",
     tags: ["smartphone", "oneplus", "android", "budget", "fast-charging", "battery", "gaming", "value"],
+    merchantName: "OnePlus Direct",
+    productUrl: "https://www.oneplus.com/oneplus-12",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 5,
@@ -179,6 +195,10 @@ export const products: Product[] = [
     ],
     bestFor: "Ultimate laptop for software engineering, ML local models & video production",
     tags: ["laptop", "apple", "macbook", "coding", "programming", "machine-learning", "video-editing", "creator", "premium", "m3-max"],
+    merchantName: "Apple Store Direct",
+    productUrl: "https://www.apple.com/macbook-pro/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 6,
@@ -214,6 +234,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best Windows laptop for content creators & power executives",
     tags: ["laptop", "dell", "windows", "oled", "creative", "coding", "productivity", "rtx", "premium"],
+    merchantName: "Dell Official",
+    productUrl: "https://www.dell.com/en-us/shop/dell-laptops/xps-15-laptop",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 7,
@@ -249,6 +273,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best ultra-portable business & coding laptop for frequent travelers",
     tags: ["laptop", "lenovo", "thinkpad", "lightweight", "travel", "business", "coding", "keyboard", "portable"],
+    merchantName: "Lenovo Direct",
+    productUrl: "https://www.lenovo.com/thinkpad-x1-carbon",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 8,
@@ -284,6 +312,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best ultra-thin gaming laptop for competitive esports & creative pros",
     tags: ["laptop", "gaming", "asus", "rog", "rtx4090", "competitive", "high-performance", "240hz", "oled"],
+    merchantName: "ASUS Store",
+    productUrl: "https://rog.asus.com/laptops/rog-zephyrus-g16",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 9,
@@ -295,12 +327,13 @@ export const products: Product[] = [
     reviewCount: 6420,
     specs: "Industry-leading Dual-Processor ANC, 30-hour battery, LDAC Hi-Res Audio, 8-mic array",
     detailedSpecs: {
-      display: "N/A",
-      processor: "Integrated Processor V1 + HD Noise Cancelling Processor QN1",
-      battery: "30 hours (ANC On) / 40 hours (ANC Off), 3 min quick charge gives 3 hours",
+      anc: "Integrated V1 + QN1 dual processor auto NC optimizer",
+      battery: "30 hours (ANC On) / 40 hours (ANC Off)",
+      codecs: "LDAC, AAC, SBC (Hi-Res Audio Wireless)",
+      comfort: "Soft fit leatherette with stepless slider",
       weight: "250g (8.8 oz)",
-      connectivity: "Bluetooth 5.2 (LDAC, AAC, SBC), Multipoint 2-device pairing, 3.5mm wired jack",
-      features: ["Auto NC Optimizer", "Speak-to-Chat", "8 beamforming microphones", "Touch sensor controls", "Collapsible carry case"],
+      connectivity: "Bluetooth 5.2, Multipoint 2-device pairing, 3.5mm wired jack",
+      features: ["Auto NC Optimizer", "Speak-to-Chat", "8 beamforming microphones", "Touch sensor controls"],
     },
     description:
       "The undisputed king of active noise cancellation, engineered with dual processors and 8 microphones to silence airplane engine drone, busy cafes, and office chatter.",
@@ -315,6 +348,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best overall noise-cancelling headphones for air travel & commuting",
     tags: ["headphones", "sony", "anc", "noise-cancelling", "travel", "wireless", "bluetooth", "audio", "long-battery"],
+    merchantName: "Sony Direct / Best Buy",
+    productUrl: "https://electronics.sony.com/audio/headphones/headband/p/wh1000xm5-b",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 10,
@@ -326,11 +363,13 @@ export const products: Product[] = [
     reviewCount: 4180,
     specs: "Custom Apple H1 chips, Computational Audio, Spatial Audio with Head Tracking, Anodized Aluminum",
     detailedSpecs: {
-      processor: "Dual Apple H1 headphone chips (10 audio cores each)",
-      battery: "20 hours with Active Noise Cancellation and Spatial Audio",
+      anc: "Pro-level Active Noise Cancellation & Transparency Mode",
+      battery: "20 hours with ANC and Spatial Audio",
+      codecs: "AAC, SBC, Apple Computational Audio",
+      comfort: "Knit mesh canopy with memory foam ear cushions",
       weight: "384.8g (13.6 oz)",
       connectivity: "Bluetooth 5.0, Lightning / USB-C port, Seamless Apple Ecosystem switching",
-      features: ["Dynamic head-tracking Spatial Audio", "Digital Crown control", "Breathable knit mesh canopy", "Transparency Mode"],
+      features: ["Dynamic head-tracking Spatial Audio", "Digital Crown control", "Breathable knit mesh canopy"],
     },
     description:
       "Luxury over-ear headphones boasting precision acoustical engineering, peerless Transparency mode, and cinema-like Personalized Spatial Audio for the Apple ecosystem.",
@@ -345,6 +384,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best luxury sound & seamless Apple ecosystem integration",
     tags: ["headphones", "apple", "airpods", "spatial-audio", "anc", "luxury", "ios", "premium-audio"],
+    merchantName: "Apple Store Direct",
+    productUrl: "https://www.apple.com/airpods-max/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 11,
@@ -356,8 +399,10 @@ export const products: Product[] = [
     reviewCount: 3210,
     specs: "Bose Immersive Audio, CustomTune personalized ANC, Ultra-plush comfort, 24-hour battery",
     detailedSpecs: {
-      processor: "Bose Custom Acoustic DSP with Snapdragon Sound",
-      battery: "24 hours (up to 18 hours with Immersive Audio on)",
+      anc: "CustomTune personalized acoustic calibration",
+      battery: "24 hours (18 hours with Immersive Audio)",
+      codecs: "aptX Adaptive, AAC, SBC",
+      comfort: "Ultra-plush protein leather with folding hinges",
       weight: "253g (8.9 oz)",
       connectivity: "Bluetooth 5.3, Multipoint, aptX Adaptive, 3.5mm audio jack",
       features: ["CustomTune sound calibration", "Bose Immersive Audio (spatial)", "Folding hinges with compact travel case"],
@@ -375,6 +420,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best ergonomic comfort & folding design for long-haul flights",
     tags: ["headphones", "bose", "anc", "comfortable", "travel", "folding", "wireless", "spatial-audio"],
+    merchantName: "Bose Official",
+    productUrl: "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 12,
@@ -391,11 +440,11 @@ export const products: Product[] = [
       ram: "8GB / 16GB Unified Memory",
       storage: "128GB / 256GB / 512GB / 1TB / 2TB",
       battery: "40.88 Wh (up to 10 hours web/video)",
-      camera: "12MP Wide + 10MP Ultra-Wide + LiDAR Scanner + 12MP TrueDepth front",
+      camera: "12MP Wide + 10MP Ultra-Wide + LiDAR Scanner + 12MP front",
       weight: "682g (1.5 lbs)",
       os: "iPadOS 18 (Stage Manager, Apple Pencil Hover)",
-      connectivity: "Thunderbolt / USB 4, Wi-Fi 6E, Bluetooth 5.3, optional 5G Cellular",
-      features: ["Apple Pencil 2 & Hover support", "Magic Keyboard compatibility", "Four speaker audio", "Studio-quality mics"],
+      connectivity: "Thunderbolt / USB 4, Wi-Fi 6E, Bluetooth 5.3, optional 5G",
+      features: ["Apple Pencil 2 & Hover support", "Magic Keyboard compatibility", "Four speaker audio"],
     },
     description:
       "The ultimate tablet for digital artists, students taking rich multimedia notes, and mobile creators who need workstation-tier M2 graphics on a brilliant mini-LED display.",
@@ -410,6 +459,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best digital art, note-taking, and mobile creative powerhouse",
     tags: ["tablet", "apple", "ipad", "drawing", "students", "notes", "m2", "stylus", "art", "screen"],
+    merchantName: "Apple Store Direct",
+    productUrl: "https://www.apple.com/ipad-pro/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 13,
@@ -446,6 +499,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best massive screen tablet for multitasking, movies & DeX desktop mode",
     tags: ["tablet", "samsung", "android", "large-screen", "s-pen", "multitasking", "dex", "media", "student"],
+    merchantName: "Samsung Direct",
+    productUrl: "https://www.samsung.com/galaxy-tab-s9-ultra",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 14,
@@ -462,11 +519,11 @@ export const products: Product[] = [
       gpu: "Intel Iris Xe Graphics",
       ram: "8GB / 16GB / 32GB LPDDR5",
       storage: "128GB / 256GB / 512GB / 1TB Removable SSD",
-      battery: "47.7Wh (up to 15.5 hours typical device usage)",
+      battery: "47.7Wh (up to 15.5 hours typical usage)",
       weight: "879g (1.94 lbs tablet only)",
       os: "Windows 11 Home / Pro",
-      connectivity: "2x Thunderbolt 4 / USB-C, Surface Connect port, Wi-Fi 6E, Bluetooth 5.1",
-      features: ["Built-in 165° adjustable kickstand", "Slim Pen 2 haptic feedback", "Removable SSD for easy storage upgrades"],
+      connectivity: "2x Thunderbolt 4 / USB-C, Surface Connect port, Wi-Fi 6E",
+      features: ["Built-in 165° adjustable kickstand", "Slim Pen 2 haptic feedback", "Removable SSD"],
     },
     description:
       "The premier 2-in-1 hybrid providing the flexibility of a touch tablet with the full power of desktop Windows 11, running all legacy desktop software and developer tools.",
@@ -481,6 +538,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best 2-in-1 laptop-tablet hybrid for university students & Windows pros",
     tags: ["tablet", "laptop", "2-in-1", "microsoft", "surface", "windows", "students", "university", "notes", "productivity"],
+    merchantName: "Microsoft Store",
+    productUrl: "https://www.microsoft.com/surface/devices/surface-pro-9",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 15,
@@ -492,13 +553,14 @@ export const products: Product[] = [
     reviewCount: 5120,
     specs: "S9 SiP with 4-core Neural Engine, Double Tap gesture, 2000 nits Always-On Retina, ECG & Blood Oxygen",
     detailedSpecs: {
-      display: "Always-On Retina LTPO OLED (up to 2000 nits, down to 1 nit in dark)",
-      processor: "Apple S9 SiP with second-generation Ultra Wideband (UWB)",
-      battery: "18 hours all-day (up to 36 hours in Low Power Mode, fast magnetic charging)",
+      display: "Always-On Retina LTPO OLED (up to 2000 nits, 1 nit min in dark)",
+      processor: "Apple S9 SiP with second-generation UWB chip",
+      battery: "18 hours all-day (36 hours in Low Power Mode)",
       weight: "31.9g (41mm) / 38.7g (45mm)",
+      waterproof: "50m water resistant (swimproof ISO 22810:2010)",
       os: "watchOS 11",
       connectivity: "Wi-Fi 4, Bluetooth 5.3, UWB Gen 2, optional LTE Cellular",
-      features: ["Double Tap pinch gesture", "ECG sensor", "Blood Oxygen sensor", "Crash Detection", "Fall Detection", "50m water resistant"],
+      features: ["Double Tap gesture", "ECG sensor", "Blood Oxygen sensor", "Crash Detection", "Fall Detection"],
     },
     description:
       "The world's most popular smartwatch, supercharged with the fast S9 chip, magical one-handed Double Tap gesture, on-device Siri, and comprehensive cardio health metrics.",
@@ -513,6 +575,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best everyday health, fitness & lifestyle companion for iPhone users",
     tags: ["smartwatch", "apple", "fitness", "health", "heart-rate", "running", "iphone", "lifestyle"],
+    merchantName: "Apple Store Direct",
+    productUrl: "https://www.apple.com/apple-watch-series-9/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 16,
@@ -524,14 +590,15 @@ export const products: Product[] = [
     reviewCount: 3410,
     specs: "Tactile Physical Rotating Bezel, Sapphire Crystal Glass, BIA Body Composition sensor, Sleep Coaching",
     detailedSpecs: {
-      display: '1.5" (47mm) / 1.3" (43mm) Super AMOLED (Sapphire Crystal, Always-On)',
+      display: '1.5" (47mm) / 1.3" (43mm) Super AMOLED (Sapphire Crystal)',
       processor: "Exynos W930 (Dual-core 1.4GHz)",
       ram: "2GB RAM + 16GB Storage",
-      battery: "425 mAh (up to 40 hours typical usage, WPC wireless fast charging)",
+      battery: "425 mAh (up to 40 hours typical usage, wireless fast charging)",
       weight: "59.0g (47mm stainless steel)",
+      waterproof: "IP68 + 5ATM (50 meters)",
       os: "Wear OS Powered by Samsung (One UI 5 Watch)",
       connectivity: "Bluetooth 5.3, Wi-Fi, NFC, GPS, optional LTE",
-      features: ["Physical Rotating Bezel", "BioActive Sensor (BIA Body Fat % / Muscle %)", "Blood Pressure monitor", "IP68 + 5ATM"],
+      features: ["Physical Rotating Bezel", "BioActive Sensor (BIA Body Fat %)", "Blood Pressure monitor"],
     },
     description:
       "A classic timeless timepiece with stainless steel casing and an intuitive physical rotating bezel, equipped with BioActive body composition analysis and advanced sleep coaching.",
@@ -546,6 +613,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best traditional aesthetic smartwatch with rotating bezel for Android",
     tags: ["smartwatch", "samsung", "android", "fitness", "classic", "health", "bezel", "body-composition"],
+    merchantName: "Samsung Direct",
+    productUrl: "https://www.samsung.com/galaxy-watch6-classic",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 17,
@@ -557,13 +628,14 @@ export const products: Product[] = [
     reviewCount: 3100,
     specs: "5.3K60 / 4K120 HDR Video, HyperSmooth 6.0 + 360° Horizon Lock, 2x Longer Enduro Battery, 10m Waterproof",
     detailedSpecs: {
-      display: '2.27" Rear Touchscreen + 1.4" Front Color Preview Screen',
-      processor: "GP2 Engine",
+      sensor: '1/1.9" CMOS (27MP Photo resolution)',
+      video: "5.3K at 60fps, 4K at 120fps, 2.7K at 240fps (8x slow-mo)",
+      stabilization: "HyperSmooth 6.0 with AutoBoost + 360° Horizon Lock",
+      waterproof: "Waterproof to 33ft (10m) without housing",
       battery: "1720 mAh Enduro Cold-Weather Battery (up to 70 mins continuous 5.3K60)",
       weight: "154g (5.4 oz)",
-      camera: "27MP Photos, 5.3K at 60fps, 4K at 120fps, 2.7K at 240fps (8x slow-mo)",
-      connectivity: "Bluetooth 5.3, Wi-Fi, USB-C, standard 1/4-20 tripod mounting thread",
-      features: ["HyperSmooth 6.0 with AutoBoost", "360° Horizon Lock", "10-bit GP-Log color", "Wireless audio support (AirPods)", "Waterproof to 33ft (10m)"],
+      connectivity: "Bluetooth 5.3, Wi-Fi, USB-C, 1/4-20 tripod thread",
+      features: ["HyperSmooth 6.0", "360° Horizon Lock", "10-bit GP-Log color", "Wireless audio support (AirPods)"],
     },
     description:
       "The undisputed gold standard for rugged action sports, underwater adventures, and outdoor vlogging with class-leading HyperSmooth 6.0 stabilization and HDR 5.3K video.",
@@ -578,6 +650,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best action camera for sports, surfing, skiing, travel & rugged vlogging",
     tags: ["camera", "gopro", "action-cam", "waterproof", "video", "4k", "vlog", "sports", "adventure", "travel"],
+    merchantName: "GoPro Official / B&H Photo",
+    productUrl: "https://gopro.com/hero12-black",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 18,
@@ -589,11 +665,13 @@ export const products: Product[] = [
     reviewCount: 1650,
     specs: "Dual-Camera (1\" CMOS 50MP Main + 70mm Medium Telephoto), Nightscape Omnidirectional Obstacle Sensing, 45-min Flight",
     detailedSpecs: {
-      camera: 'Primary: 1-inch CMOS 50MP (24mm, 4K/120fps HDR) | Telephoto: 1/1.3-inch 48MP (70mm 3x optical zoom)',
-      battery: "45 minutes maximum flight time per battery pack",
+      camera: 'Primary: 1-inch CMOS 50MP (24mm, 4K/120fps HDR) | Telephoto: 1/1.3-inch 48MP (70mm 3x zoom)',
+      flightTime: "45 minutes maximum flight time per battery pack",
+      sensor: "Forward LiDAR + Omnidirectional Vision Sensors",
+      video: "4K/60fps HDR, 4K/120fps Slow-mo, 10-bit D-Log M",
       weight: "724g",
       connectivity: "DJI O4 HD Video Transmission (up to 20km range)",
-      features: ["Forward LiDAR Nightscape Obstacle Sensing", "Free Panorama mode", "Subject Tracking FocusTrack", "42GB internal storage"],
+      features: ["Forward LiDAR Nightscape Obstacle Sensing", "Free Panorama mode", "Subject Tracking FocusTrack"],
     },
     description:
       "An advanced travel drone featuring a dual 1-inch primary and 70mm telephoto camera system, next-gen LiDAR night obstacle avoidance, and 45 minutes of cinematic flight.",
@@ -608,6 +686,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best aerial cinematography and landscape photography for enthusiasts",
     tags: ["drone", "dji", "camera", "aerial", "photography", "video", "travel", "cinematography", "4k"],
+    merchantName: "DJI Store Direct",
+    productUrl: "https://www.dji.com/air-3s",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 19,
@@ -619,13 +701,13 @@ export const products: Product[] = [
     reviewCount: 8200,
     specs: '7.0" OLED Screen with vivid colors, 64GB Internal Storage, Wide Adjustable Kickstand, Enhanced Audio',
     detailedSpecs: {
-      display: '7.0" OLED capacitive touch screen (1280x720 in handheld, 1080p in TV mode)',
+      display: '7.0" OLED capacitive touch screen (720p handheld / 1080p TV mode)',
       processor: "Custom NVIDIA Tegra processor",
       storage: "64GB internal (expandable via MicroSD up to 2TB)",
-      battery: "4310 mAh Lithium-ion (approx. 4.5 to 9 hours depending on game)",
+      battery: "4310 mAh (approx. 4.5 to 9 hours depending on game)",
       weight: "420g (0.93 lbs with Joy-Con attached)",
-      connectivity: "Wi-Fi, Bluetooth 4.1, USB-C, Wired LAN port on TV dock, 3.5mm headphone jack",
-      features: ["Seamless Handheld / Tabletop / TV Docking modes", "Detachable Joy-Con controllers with HD Rumble", "Sturdy full-width kickstand"],
+      connectivity: "Wi-Fi, Bluetooth 4.1, USB-C, Wired LAN port on TV dock",
+      features: ["Handheld / Tabletop / TV modes", "Detachable Joy-Con controllers", "Sturdy full-width kickstand"],
     },
     description:
       "The premier hybrid gaming console featuring a vibrant 7-inch OLED screen, allowing you to play acclaimed Nintendo exclusives anywhere from your living room TV to airplane tray tables.",
@@ -640,6 +722,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best portable family gaming, Nintendo exclusives & handheld travel",
     tags: ["gaming", "nintendo", "switch", "console", "portable", "handheld", "family", "budget", "travel"],
+    merchantName: "Nintendo Direct / Best Buy",
+    productUrl: "https://www.nintendo.com/switch/oled-model/",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
   {
     id: 20,
@@ -654,10 +740,10 @@ export const products: Product[] = [
       processor: "AMD Ryzen Zen 2 (8 Cores / 16 Threads up to 3.5GHz)",
       gpu: "AMD Radeon RDNA 2-based graphics engine (10.28 TFLOPs with Ray Tracing)",
       ram: "16GB GDDR6 (448GB/s bandwidth)",
-      storage: "825GB Custom NVMe SSD (5.5GB/s raw read speed, expandable via standard M.2 NVMe slot)",
+      storage: "825GB Custom NVMe SSD (5.5GB/s raw read speed, M.2 expandable)",
       weight: "3.9 kg (Disc Edition) / 3.4 kg (Digital Edition)",
-      connectivity: "1x HDMI 2.1 (4K 120Hz / 8K / VRR), 1x USB-C, 3x USB-A, Gigabit Ethernet, Wi-Fi 6",
-      features: ["Tempest 3D AudioTech", "DualSense Controller with dynamic Adaptive Triggers & Haptic feedback", "Backwards compatibility with PS4 library"],
+      connectivity: "1x HDMI 2.1 (4K 120Hz / 8K / VRR), 1x USB-C, 3x USB-A, Gigabit Ethernet",
+      features: ["Tempest 3D AudioTech", "DualSense Controller with dynamic Adaptive Triggers & Haptic feedback"],
     },
     description:
       "Sony's next-generation gaming juggernaut delivering near-instant game load times with ultra-fast custom SSD, breathtaking 4K ray-traced visuals, and revolutionary DualSense haptics.",
@@ -672,6 +758,10 @@ export const products: Product[] = [
     ],
     bestFor: "Best 4K home console gaming with immersive haptic feedback & blockbuster exclusives",
     tags: ["gaming", "sony", "ps5", "playstation", "console", "4k", "ray-tracing", "exclusive", "high-performance"],
+    merchantName: "PlayStation Direct / Best Buy",
+    productUrl: "https://direct.playstation.com/en-us/hardware/ps5",
+    availability: "In Stock",
+    priceSnapshotNote: "Verified official retail snapshot",
   },
 ]
 
@@ -683,11 +773,191 @@ export function getAllCategories(): string[] {
   return Array.from(new Set(products.map((p) => p.category)))
 }
 
+export interface CategorySummary {
+  name: string
+  count: number
+  description: string
+  popularQuery: string
+}
+
+export function getCategorySummaries(): CategorySummary[] {
+  return [
+    {
+      name: "Laptop",
+      count: products.filter((p) => p.category === "Laptop").length,
+      description: "Workstations, developer ultrabooks & esports rigs",
+      popularQuery: "Best laptop for programming and machine learning",
+    },
+    {
+      name: "Smartphone",
+      count: products.filter((p) => p.category === "Smartphone").length,
+      description: "Computational cameras, flagship silicon & fast charging",
+      popularQuery: "Best phone for photography and long battery life",
+    },
+    {
+      name: "Headphones",
+      count: products.filter((p) => p.category === "Headphones").length,
+      description: "Active noise cancelling & audiophile wireless sound",
+      popularQuery: "Wireless headphones for long flights",
+    },
+    {
+      name: "Tablet",
+      count: products.filter((p) => p.category === "Tablet").length,
+      description: "Drawing canvases, note-taking & 2-in-1 hybrids",
+      popularQuery: "Tablet for students and note-taking",
+    },
+    {
+      name: "Smartwatch",
+      count: products.filter((p) => p.category === "Smartwatch").length,
+      description: "Health metrics, fitness tracking & cardio monitors",
+      popularQuery: "Smartwatch for fitness tracking and running",
+    },
+    {
+      name: "Camera",
+      count: products.filter((p) => p.category === "Camera").length,
+      description: "Rugged action capture & 5.3K HDR video",
+      popularQuery: "Rugged action camera for travel and outdoor sports",
+    },
+    {
+      name: "Drone",
+      count: products.filter((p) => p.category === "Drone").length,
+      description: "Aerial cinematography & dual telephoto flight",
+      popularQuery: "Best drone for aerial landscape photography",
+    },
+    {
+      name: "Gaming",
+      count: products.filter((p) => p.category === "Gaming").length,
+      description: "4K home consoles & OLED handheld gaming",
+      popularQuery: "Best gaming console for casual family gaming",
+    },
+  ]
+}
+
+// Category-Aware Dynamic Spec Row Extractor
+export interface DynamicSpecRow {
+  label: string
+  value: string
+}
+
+export function getCategoryKeySpecs(product: Product): DynamicSpecRow[] {
+  const ds = product.detailedSpecs || {}
+  const cat = product.category.toLowerCase()
+
+  if (cat === "laptop") {
+    return [
+      { label: "Display", value: ds.display?.split("(")[0]?.trim() || "15.6\" OLED" },
+      { label: "Chip / CPU", value: ds.processor?.split("(")[0]?.trim() || "Multi-Core CPU" },
+      { label: "Graphics", value: ds.gpu?.split("(")[0]?.trim() || "Integrated / Discrete GPU" },
+      { label: "Battery", value: ds.battery?.split("(")[0]?.trim() || "All-Day Battery" },
+    ]
+  }
+  if (cat === "headphones") {
+    return [
+      { label: "Noise Cancellation", value: ds.anc || "Active Noise Cancellation" },
+      { label: "Battery Life", value: ds.battery?.split("(")[0]?.trim() || "20-30 Hours" },
+      { label: "Codecs", value: ds.codecs || "Hi-Res Audio" },
+      { label: "Weight", value: ds.weight || "Lightweight" },
+    ]
+  }
+  if (cat === "smartphone") {
+    return [
+      { label: "Camera System", value: ds.camera?.split("+")[0]?.trim() || "Multi-Lens Pro Camera" },
+      { label: "Display", value: ds.display?.split("(")[0]?.trim() || "OLED High Refresh" },
+      { label: "Battery & Charge", value: ds.battery?.split("(")[0]?.trim() || "5,000 mAh" },
+      { label: "Processor", value: ds.processor?.split("(")[0]?.trim() || "Flagship SoC" },
+    ]
+  }
+  if (cat === "camera") {
+    return [
+      { label: "Video Quality", value: ds.video?.split(",")[0]?.trim() || "5.3K / 4K HDR" },
+      { label: "Stabilization", value: ds.stabilization?.split("+")[0]?.trim() || "Advanced AutoBoost" },
+      { label: "Waterproofing", value: ds.waterproof || "10m Waterproof" },
+      { label: "Weight", value: ds.weight || "154g" },
+    ]
+  }
+  if (cat === "drone") {
+    return [
+      { label: "Flight Time", value: ds.flightTime || "45 Minutes Max" },
+      { label: "Camera Sensor", value: ds.camera?.split("|")[0]?.trim() || "1-inch 50MP CMOS" },
+      { label: "Obstacle Sensing", value: ds.sensor || "Omnidirectional LiDAR" },
+      { label: "Weight", value: ds.weight || "724g" },
+    ]
+  }
+  if (cat === "tablet") {
+    return [
+      { label: "Screen", value: ds.display?.split("(")[0]?.trim() || "High-Res Touch Display" },
+      { label: "Processor", value: ds.processor?.split("(")[0]?.trim() || "Desktop-Tier Silicon" },
+      { label: "Stylus / Pen", value: ds.features?.[0] || "Stylus Compatible" },
+      { label: "Weight", value: ds.weight || "Sub-800g" },
+    ]
+  }
+  if (cat === "smartwatch") {
+    return [
+      { label: "Sensors", value: ds.features?.[1] || "ECG & Heart Rate Monitoring" },
+      { label: "Battery Life", value: ds.battery?.split("(")[0]?.trim() || "18-40 Hours" },
+      { label: "Water Resistance", value: ds.waterproof || "50m Swimproof" },
+      { label: "Display", value: ds.display?.split("(")[0]?.trim() || "Always-On OLED" },
+    ]
+  }
+  if (cat === "gaming") {
+    return [
+      { label: "Resolution & FPS", value: ds.display || ds.connectivity?.split(",")[0] || "4K 120Hz / Handheld OLED" },
+      { label: "Storage", value: ds.storage?.split("(")[0]?.trim() || "High-Speed SSD" },
+      { label: "Form Factor", value: ds.features?.[0] || "Stationary / Hybrid Handheld" },
+      { label: "Graphics", value: ds.gpu || "Custom GPU" },
+    ]
+  }
+
+  return [
+    { label: "Primary Spec", value: product.specs.split(",")[0] || "Standard Specs" },
+    { label: "Rating", value: `${product.rating} / 5.0 (${product.reviewCount} reviews)` },
+  ]
+}
+
+// Head-to-Head Comparison Generator ("Why This Over That?")
+export function generateHeadToHeadComparison(
+  productA: RecommendedProduct,
+  productB: RecommendedProduct
+): HeadToHeadComparison {
+  const advantageA: string[] = []
+  const advantageB: string[] = []
+
+  if (productA.price < productB.price) {
+    advantageA.push(`$${(productB.price - productA.price).toLocaleString()} more affordable`)
+  } else if (productB.price < productA.price) {
+    advantageB.push(`$${(productA.price - productB.price).toLocaleString()} more affordable`)
+  }
+
+  if (productA.rating > productB.rating) {
+    advantageA.push(`Higher user satisfaction rating (${productA.rating} vs ${productB.rating})`)
+  } else if (productB.rating > productA.rating) {
+    advantageB.push(`Higher user satisfaction rating (${productB.rating} vs ${productA.rating})`)
+  }
+
+  if (productA.highlights[0]) advantageA.push(productA.highlights[0])
+  if (productB.highlights[0]) advantageB.push(productB.highlights[0])
+
+  if (productA.highlights[1]) advantageA.push(productA.highlights[1])
+  if (productB.highlights[1]) advantageB.push(productB.highlights[1])
+
+  const verdict =
+    productA.matchScore >= productB.matchScore
+      ? `If prioritizing your stated criteria, ${productA.name} provides the strongest balance of features and specification alignment. Choose ${productB.name} if you specifically prefer its alternative form factor or specific strengths.`
+      : `Both options represent excellent choices in the ${productA.category} category. ${productB.name} carries a slight edge in match score, while ${productA.name} offers distinct advantages in specific workflows.`
+
+  return {
+    title: `${productA.name} vs ${productB.name}`,
+    verdict,
+    productAAdvantage: advantageA.slice(0, 3),
+    productBAdvantage: advantageB.slice(0, 3),
+  }
+}
+
+// Fallback search engine with authentic budget enforcement and editorial badging
 export function searchProductsFallback(query: string, maxResults = 6): RecommendedProduct[] {
   const normalizedQuery = query.toLowerCase().trim()
   const terms = normalizedQuery.split(/\s+/).filter(Boolean)
 
-  // Extract potential budget constraints from query like "under $2000", "< 1500", "500$"
   const budgetMatch =
     normalizedQuery.match(/(?:under|below|less than|budget of|max|\$)\s*(\d+)/i) ||
     normalizedQuery.match(/(\d+)\s*(?:dollars|\$|usd)/i)
@@ -709,7 +979,6 @@ export function searchProductsFallback(query: string, maxResults = 6): Recommend
       .join(" ")
       .toLowerCase()
 
-    // Match keywords
     let matchedTermsCount = 0
     for (const term of terms) {
       if (term.length < 2) continue
@@ -719,7 +988,6 @@ export function searchProductsFallback(query: string, maxResults = 6): Recommend
       }
     }
 
-    // Category matching boost
     if (
       (normalizedQuery.includes("laptop") || normalizedQuery.includes("macbook") || normalizedQuery.includes("computer")) &&
       product.category === "Laptop"
@@ -770,20 +1038,26 @@ export function searchProductsFallback(query: string, maxResults = 6): Recommend
       reasons.push("Top tier drone for aerial footage")
     }
 
-    // Budget evaluation
+    let budgetStatus: "within-budget" | "above-budget" | "budget-flexible" = "budget-flexible"
+    let budgetDifference = 0
+
     if (maxBudget !== null) {
       if (product.price <= maxBudget) {
         score += 15
-        reasons.push(`Comfortably fits within your $${maxBudget} budget at $${product.price}`)
+        budgetStatus = "within-budget"
+        reasons.push(`Comfortably fits within your $${maxBudget.toLocaleString()} budget at $${product.price.toLocaleString()}`)
       } else if (product.price <= maxBudget * 1.15) {
         score += 5
-        reasons.push(`Slightly above target ($${product.price}), but offers strong feature value`)
+        budgetStatus = "above-budget"
+        budgetDifference = product.price - maxBudget
+        reasons.push(`Only $${budgetDifference.toLocaleString()} above your $${maxBudget.toLocaleString()} target, offering strong feature value`)
       } else {
-        score -= 25
+        score -= 30
+        budgetStatus = "above-budget"
+        budgetDifference = product.price - maxBudget
       }
     }
 
-    // Specific user priorities
     if ((normalizedQuery.includes("travel") || normalizedQuery.includes("flight") || normalizedQuery.includes("portable")) && (product.tags.includes("travel") || product.tags.includes("portable") || product.tags.includes("lightweight"))) {
       score += 10
       reasons.push("Great for travel and portability")
@@ -805,15 +1079,13 @@ export function searchProductsFallback(query: string, maxResults = 6): Recommend
       reasons.push("Outstanding price-to-performance value")
     }
 
-    // Scale score to 70-98 range if there is relevance
     let matchScore = Math.min(98, Math.max(68, score))
 
-    // If completely unrelated or out-of-budget, assign 0 score
     if (matchedTermsCount === 0 && reasons.length === 0) {
       matchScore = 0
     }
 
-    if (maxBudget !== null && product.price > maxBudget * 1.25) {
+    if (maxBudget !== null && product.price > maxBudget * 1.3) {
       matchScore = 0
     }
 
@@ -830,14 +1102,31 @@ export function searchProductsFallback(query: string, maxResults = 6): Recommend
       strengths: product.highlights.slice(0, 3),
       considerations: product.considerations.slice(0, 2),
       bestForBadge: product.bestFor,
+      budgetStatus,
+      budgetDifference,
     }
   })
 
-  // Filter out products with 0 match score
   const validMatches = scoredProducts.filter((p) => p.matchScore > 0)
-
-  // Sort descending by score and rating
   validMatches.sort((a, b) => b.matchScore - a.matchScore || b.rating - a.rating)
 
-  return validMatches.slice(0, maxResults)
+  // Assign Commercial Editorial Badges based on ranking & price
+  return validMatches.slice(0, maxResults).map((product, idx) => {
+    let editorialBadge: CommercialEditorialBadge | undefined
+    if (idx === 0) editorialBadge = "Best Overall"
+    else if (product.price < 600 || product.tags.includes("budget")) editorialBadge = "Best Value"
+    else if (product.tags.includes("lightweight") || product.tags.includes("portable") || product.tags.includes("travel")) editorialBadge = "Best for Portability"
+    else if (product.tags.includes("high-performance") || product.tags.includes("m3-max") || product.tags.includes("rtx4090")) editorialBadge = "Best Performance"
+    else editorialBadge = "Best Value"
+
+    let decisionScoreLabel: "Top Choice" | "Strong Fit" | "Good Alternative" = "Good Alternative"
+    if (product.matchScore >= 92) decisionScoreLabel = "Top Choice"
+    else if (product.matchScore >= 80) decisionScoreLabel = "Strong Fit"
+
+    return {
+      ...product,
+      editorialBadge,
+      decisionScoreLabel,
+    }
+  })
 }

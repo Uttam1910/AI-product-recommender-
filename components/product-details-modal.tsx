@@ -5,21 +5,20 @@ import Image from "next/image"
 import {
   X,
   Star,
-  Sparkles,
   Check,
   AlertCircle,
-  Scale,
   Bookmark,
-  Cpu,
-  Monitor,
-  HardDrive,
-  Battery,
-  Camera,
-  Weight,
-  Layers,
-  Wifi,
+  Scale,
+  ExternalLink,
+  ShieldCheck,
+  Tag,
 } from "lucide-react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { RecommendedProduct } from "@/lib/types"
 
@@ -27,204 +26,126 @@ interface ProductDetailsModalProps {
   product: RecommendedProduct | null
   isOpen: boolean
   onClose: () => void
+  onToggleSaved: (product: RecommendedProduct) => void
   onToggleCompare: (product: RecommendedProduct) => void
-  isComparing: boolean
-  onToggleSave: (product: RecommendedProduct) => void
   isSaved: boolean
+  isComparing: boolean
 }
 
 export function ProductDetailsModal({
   product,
   isOpen,
   onClose,
+  onToggleSaved,
   onToggleCompare,
-  isComparing,
-  onToggleSave,
   isSaved,
+  isComparing,
 }: ProductDetailsModalProps) {
   if (!product) return null
 
-  const matchScore = product.matchScore || 88
-  const detailedSpecs = product.detailedSpecs || {}
-
-  const specRows = [
-    { label: "Display", value: detailedSpecs.display, icon: Monitor },
-    { label: "Processor", value: detailedSpecs.processor, icon: Cpu },
-    { label: "Graphics", value: detailedSpecs.gpu, icon: Layers },
-    { label: "RAM & Memory", value: detailedSpecs.ram, icon: HardDrive },
-    { label: "Storage", value: detailedSpecs.storage, icon: HardDrive },
-    { label: "Battery", value: detailedSpecs.battery, icon: Battery },
-    { label: "Camera / Optics", value: detailedSpecs.camera, icon: Camera },
-    { label: "Weight", value: detailedSpecs.weight, icon: Weight },
-    { label: "Connectivity", value: detailedSpecs.connectivity, icon: Wifi },
-    { label: "Operating System", value: detailedSpecs.os, icon: Layers },
-  ].filter((s) => Boolean(s.value))
+  const matchScore = product.matchScore || 85
+  const specs = product.detailedSpecs || {}
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-3xl w-full max-h-[90vh] overflow-y-auto bg-slate-950 border border-slate-800 text-white p-0 rounded-2xl shadow-2xl"
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl sm:rounded-3xl bg-card border border-border text-foreground shadow-2xl"
       >
-        <DialogHeader className="sr-only">
-          <DialogTitle>{product.name} Details</DialogTitle>
-        </DialogHeader>
-
-        {/* Top Header / Media Banner */}
-        <div className="relative h-60 sm:h-72 w-full bg-slate-900 overflow-hidden">
+        {/* Modal Top Banner Image */}
+        <div className="relative h-60 sm:h-72 w-full bg-secondary overflow-hidden">
           <Image
             src={product.image || "/placeholder.jpg"}
             alt={product.name}
             fill
             className="object-cover"
-            priority
           />
-          <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/50 to-transparent" />
 
-          {/* Close button */}
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+
+          {/* Close Button Top-Right */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/60 backdrop-blur-md transition-colors z-10"
-            aria-label="Close dialog"
+            className="absolute top-4 right-4 p-2 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md transition-colors cursor-pointer shadow-md z-10"
+            aria-label="Close details"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
 
-          {/* Category & Best For Badge */}
-          <div className="absolute top-4 left-4 flex flex-wrap gap-1.5 max-w-[80%]">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-900/90 text-slate-200 border border-slate-700 backdrop-blur-md">
+          {/* Category & Badge Overlay */}
+          <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+            <span className="px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider bg-black/75 text-white backdrop-blur-md">
               {product.category}
             </span>
-            {product.bestFor && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-600/90 text-white border border-violet-500/40 backdrop-blur-md truncate max-w-[240px]">
-                {product.bestFor}
+            {product.editorialBadge && (
+              <span className="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-primary text-primary-foreground shadow-xs">
+                {product.editorialBadge}
               </span>
             )}
           </div>
 
-          {/* Floating Price & Title at Bottom of Banner */}
-          <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          {/* Title & Pricing over banner */}
+          <div className="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-foreground drop-shadow-xs">
                 {product.name}
               </h2>
-              <div className="flex items-center gap-2 mt-1">
-                <div className="flex items-center text-amber-400">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span className="text-xs font-bold ml-1 text-slate-200">{product.rating.toFixed(1)}</span>
+              <div className="flex items-center gap-3 mt-1 text-xs">
+                <div className="flex items-center gap-1 text-amber-500 font-bold">
+                  <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                  <span>{product.rating.toFixed(1)}</span>
                 </div>
-                <span className="text-slate-500 text-xs">•</span>
-                <span className="text-xs text-slate-400">
-                  {product.reviewCount?.toLocaleString() || "1,200"} reviews
+                <span className="text-muted-foreground">
+                  ({product.reviewCount.toLocaleString()} verified reviews)
+                </span>
+                <span className="text-muted-foreground">•</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>{product.availability || "In Stock"}</span>
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2">
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold shadow-md backdrop-blur-md">
-                <Sparkles className="h-3 w-3" />
-                <span>{matchScore}% Match</span>
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-white">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-foreground">
                 ${product.price.toLocaleString()}
-              </div>
+              </span>
+              {product.merchantName && (
+                <span className="text-xs text-muted-foreground">
+                  via {product.merchantName}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-6 space-y-5">
-          {/* Recommendation Reasoning */}
-          <div className="rounded-xl bg-violet-950/30 border border-violet-800/40 p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-violet-400 uppercase tracking-wider">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Why SmartFinder Recommends This</span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed italic">
-              "{product.reason || product.description || 'Recommended for your specific search criteria.'}"
-            </p>
-          </div>
-
-          {/* Strengths & Considerations Grid */}
-          <div className="grid sm:grid-cols-2 gap-3.5">
-            {/* Strengths */}
-            <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-3.5 space-y-2.5">
-              <div className="flex items-center gap-1 text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Key Strengths</span>
+        <div className="p-5 sm:p-7 space-y-6">
+          {/* Quick Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-secondary/70 border border-border/70">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border border-border text-xs font-bold text-foreground">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>{matchScore}% Match Score</span>
               </div>
-              <ul className="space-y-1.5 text-xs text-slate-300">
-                {(product.strengths || product.highlights || []).map((strength, i) => (
-                  <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-emerald-400 font-bold mt-0.5">✓</span>
-                    <span>{strength}</span>
-                  </li>
-                ))}
-              </ul>
+              {product.bestForBadge && (
+                <span className="text-xs font-medium text-muted-foreground hidden sm:inline">
+                  {product.bestForBadge}
+                </span>
+              )}
             </div>
 
-            {/* Considerations */}
-            <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-3.5 space-y-2.5">
-              <div className="flex items-center gap-1 text-xs font-bold text-amber-400 uppercase tracking-wider">
-                <AlertCircle className="h-3.5 w-3.5 text-amber-400" />
-                <span>Things to Consider</span>
-              </div>
-              <ul className="space-y-1.5 text-xs text-slate-400">
-                {(product.considerations || ["Premium tier pricing"]).map((item, i) => (
-                  <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-amber-400 font-bold mt-0.5">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Technical Specifications */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Technical Specifications
-            </h4>
-
-            {specRows.length > 0 ? (
-              <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                {specRows.map((spec, i) => {
-                  const Icon = spec.icon
-                  return (
-                    <div
-                      key={i}
-                      className="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-900/40 border border-slate-800/80"
-                    >
-                      <Icon className="h-4 w-4 text-violet-400 shrink-0" />
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-medium">{spec.label}</div>
-                        <div className="text-slate-200 font-semibold">{spec.value}</div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-300 bg-slate-900/40 p-3 rounded-lg border border-slate-800">
-                {product.specs}
-              </p>
-            )}
-          </div>
-
-          {/* Action Bar */}
-          <div className="flex items-center justify-between pt-3 border-t border-slate-800 gap-2">
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onToggleSave(product)}
-                className={`h-9 text-xs gap-1.5 rounded-xl border ${
-                  isSaved
-                    ? "bg-indigo-950/60 border-indigo-500 text-indigo-200"
-                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                onClick={() => onToggleSaved(product)}
+                className={`text-xs gap-1.5 rounded-xl border-border cursor-pointer ${
+                  isSaved ? "bg-accent text-accent-foreground border-primary/40" : "bg-card"
                 }`}
               >
-                <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-indigo-400 text-indigo-400" : ""}`} />
+                <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
                 <span>{isSaved ? "Saved" : "Save"}</span>
               </Button>
 
@@ -232,23 +153,167 @@ export function ProductDetailsModal({
                 variant="outline"
                 size="sm"
                 onClick={() => onToggleCompare(product)}
-                className={`h-9 text-xs gap-1.5 rounded-xl border ${
-                  isComparing
-                    ? "bg-violet-950/60 border-violet-500 text-violet-200"
-                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                className={`text-xs gap-1.5 rounded-xl border-border cursor-pointer ${
+                  isComparing ? "bg-accent text-accent-foreground border-primary/40" : "bg-card"
                 }`}
               >
                 <Scale className="h-3.5 w-3.5" />
-                <span>{isComparing ? "In Comparison" : "Compare"}</span>
+                <span>{isComparing ? "In Compare" : "Compare"}</span>
               </Button>
+
+              {product.productUrl && (
+                <Button
+                  size="sm"
+                  asChild
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
+                >
+                  <a href={product.productUrl} target="_blank" rel="noopener noreferrer">
+                    <span>Visit Store</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* "Why SmartFinder Selected This" Rationale */}
+          <div className="rounded-2xl p-4 bg-accent/40 border border-primary/20 space-y-1.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-accent-foreground">
+              Why this fits your request
+            </span>
+            <p className="text-sm text-foreground leading-relaxed italic">
+              "{product.reason}"
+            </p>
+          </div>
+
+          {/* Strengths & Honest Tradeoffs */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Strengths */}
+            <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                <Check className="h-4 w-4" />
+                <span>Key Strengths</span>
+              </h4>
+              <ul className="space-y-2">
+                {product.highlights.map((h, i) => (
+                  <li key={i} className="flex items-start gap-2 text-xs text-foreground/90">
+                    <span className="text-primary font-bold mt-0.5">•</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <Button
-              onClick={onClose}
-              className="h-9 text-xs bg-slate-800 hover:bg-slate-700 text-white rounded-xl px-4"
-            >
-              Close
-            </Button>
+            {/* Considerations */}
+            <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                <AlertCircle className="h-4 w-4" />
+                <span>Tradeoffs to Consider</span>
+              </h4>
+              <ul className="space-y-2">
+                {product.considerations.map((c, i) => (
+                  <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <span className="text-amber-500 font-bold mt-0.5">•</span>
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Comprehensive Specifications Grid */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Technical Specifications
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {specs.display && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Display</span>
+                  <span className="font-semibold text-foreground">{specs.display}</span>
+                </div>
+              )}
+              {specs.processor && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Processor / Chip</span>
+                  <span className="font-semibold text-foreground">{specs.processor}</span>
+                </div>
+              )}
+              {specs.gpu && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Graphics</span>
+                  <span className="font-semibold text-foreground">{specs.gpu}</span>
+                </div>
+              )}
+              {specs.ram && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Memory (RAM)</span>
+                  <span className="font-semibold text-foreground">{specs.ram}</span>
+                </div>
+              )}
+              {specs.storage && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Storage</span>
+                  <span className="font-semibold text-foreground">{specs.storage}</span>
+                </div>
+              )}
+              {specs.battery && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Battery Life</span>
+                  <span className="font-semibold text-foreground">{specs.battery}</span>
+                </div>
+              )}
+              {specs.camera && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Camera System</span>
+                  <span className="font-semibold text-foreground">{specs.camera}</span>
+                </div>
+              )}
+              {specs.anc && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Noise Cancellation</span>
+                  <span className="font-semibold text-foreground">{specs.anc}</span>
+                </div>
+              )}
+              {specs.weight && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Weight</span>
+                  <span className="font-semibold text-foreground">{specs.weight}</span>
+                </div>
+              )}
+              {specs.connectivity && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Connectivity & Ports</span>
+                  <span className="font-semibold text-foreground">{specs.connectivity}</span>
+                </div>
+              )}
+              {specs.waterproof && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Water Resistance</span>
+                  <span className="font-semibold text-foreground">{specs.waterproof}</span>
+                </div>
+              )}
+              {specs.flightTime && (
+                <div className="p-3 rounded-xl bg-secondary/60 border border-border/70">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">Flight Endurance</span>
+                  <span className="font-semibold text-foreground">{specs.flightTime}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Description */}
+          {product.description && (
+            <div className="p-4 rounded-2xl bg-secondary/40 border border-border/60 text-xs text-muted-foreground leading-relaxed">
+              <span className="font-bold text-foreground block mb-1">Product Overview:</span>
+              {product.description}
+            </div>
+          )}
+
+          {/* Price Transparency Notice */}
+          <div className="pt-2 text-center text-[11px] text-muted-foreground">
+            <span>{product.priceSnapshotNote || "Verified catalog price snapshot. Prices may vary by merchant."}</span>
           </div>
         </div>
       </DialogContent>

@@ -1,8 +1,9 @@
 "use client"
 
 import React from "react"
-import { Sparkles, Bookmark, Scale, Zap } from "lucide-react"
+import { Sparkles, Bookmark, Scale, Compass } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "./theme-toggle"
 
 interface HeaderProps {
   savedCount: number
@@ -20,42 +21,42 @@ export function Header({
   onResetToDiscover,
 }: HeaderProps) {
   return (
-    <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl sticky top-0 z-40 transition-colors">
-      <div className="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <header className="border-b border-border bg-background/85 backdrop-blur-xl sticky top-0 z-40 transition-colors">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand */}
         <button
           onClick={onResetToDiscover}
-          className="flex items-center gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-xl"
+          className="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer"
           aria-label="SmartFinder Home"
         >
-          <div className="rounded-xl bg-linear-to-br from-violet-500 to-indigo-600 p-2.5 shadow-md shadow-violet-500/25 group-hover:scale-105 transition-transform">
-            <Sparkles className="h-5 w-5 text-white" />
+          <div className="rounded-xl bg-primary p-2 text-primary-foreground shadow-xs group-hover:scale-105 transition-transform">
+            <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-white group-hover:text-violet-200 transition-colors">
+              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">
                 SmartFinder
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                <Zap className="h-2.5 w-2.5 text-violet-400" />
-                AI-Powered
+              <span className="hidden md:inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent text-accent-foreground border border-primary/20">
+                Discovery Intelligence
               </span>
             </div>
-            <p className="text-xs text-slate-400 hidden sm:block">
-              Intelligent Product Discovery powered by Gemini
+            <p className="text-[11px] text-muted-foreground hidden sm:block">
+              Find what fits.
             </p>
           </div>
         </button>
 
         {/* Navigation Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <Button
             variant="ghost"
             size="sm"
             onClick={onResetToDiscover}
-            className="text-slate-300 hover:text-white hover:bg-slate-800/60 hidden md:inline-flex"
+            className="text-muted-foreground hover:text-foreground hover:bg-secondary hidden md:inline-flex text-xs font-semibold gap-1.5"
           >
-            Discover
+            <Compass className="h-3.5 w-3.5" />
+            <span>Discover</span>
           </Button>
 
           {/* Compare Button */}
@@ -64,40 +65,45 @@ export function Header({
             size="sm"
             onClick={onOpenCompare}
             disabled={compareCount === 0}
-            className={`gap-1.5 border-slate-700/80 transition-all ${
+            className={`gap-1.5 border-border text-xs transition-all ${
               compareCount > 0
-                ? "bg-violet-950/40 border-violet-500/40 text-violet-200 hover:bg-violet-900/50 hover:text-white"
-                : "bg-slate-900/40 text-slate-500 border-slate-800"
+                ? "bg-accent/80 border-primary/40 text-accent-foreground font-bold hover:bg-accent"
+                : "bg-card text-muted-foreground opacity-60"
             }`}
           >
-            <Scale className="h-4 w-4" />
+            <Scale className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Compare</span>
             {compareCount > 0 && (
-              <span className="ml-1 inline-flex items-center justify-center h-5 min-w-5 px-1.5 text-xs font-bold bg-violet-600 text-white rounded-full">
+              <span className="ml-1 inline-flex items-center justify-center h-4 min-w-4 px-1 text-[10px] font-extrabold bg-primary text-primary-foreground rounded-full">
                 {compareCount}
               </span>
             )}
           </Button>
 
-          {/* Saved / Favorites Button */}
+          {/* Saved Button */}
           <Button
             variant="outline"
             size="sm"
             onClick={onOpenSaved}
-            className={`gap-1.5 border-slate-700/80 transition-all ${
+            className={`gap-1.5 border-border text-xs transition-all ${
               savedCount > 0
-                ? "bg-indigo-950/40 border-indigo-500/40 text-indigo-200 hover:bg-indigo-900/50 hover:text-white"
-                : "bg-slate-900/40 text-slate-400 hover:text-white hover:bg-slate-800/60"
+                ? "bg-accent/80 border-primary/40 text-accent-foreground font-bold hover:bg-accent"
+                : "bg-card text-muted-foreground hover:text-foreground hover:bg-secondary"
             }`}
           >
-            <Bookmark className="h-4 w-4" />
+            <Bookmark className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Saved</span>
             {savedCount > 0 && (
-              <span className="ml-1 inline-flex items-center justify-center h-5 min-w-5 px-1.5 text-xs font-bold bg-indigo-600 text-white rounded-full">
+              <span className="ml-1 inline-flex items-center justify-center h-4 min-w-4 px-1 text-[10px] font-extrabold bg-primary text-primary-foreground rounded-full">
                 {savedCount}
               </span>
             )}
           </Button>
+
+          {/* Theme Selector */}
+          <div className="pl-1 border-l border-border">
+            <ThemeToggle />
+          </div>
         </div>
       </div>
     </header>

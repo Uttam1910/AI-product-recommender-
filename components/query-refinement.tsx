@@ -34,15 +34,17 @@ export function QueryRefinement({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5 sm:p-6 backdrop-blur-md space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4 text-left">
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-lg bg-violet-600/20 text-violet-400">
+        <div className="p-1.5 rounded-lg bg-accent text-primary">
           <Sparkles className="h-4 w-4" />
         </div>
         <div>
-          <h4 className="text-sm font-bold text-white">Refine your search</h4>
-          <p className="text-xs text-slate-400">
-            Tell SmartFinder how to adjust recommendations (e.g. adjust budget, battery, or portability).
+          <h4 className="text-sm font-bold text-foreground">
+            Refine your recommendations
+          </h4>
+          <p className="text-xs text-muted-foreground">
+            Tell SmartFinder how to adjust your criteria (e.g. adjust price limit, weight, or priorities).
           </p>
         </div>
       </div>
@@ -55,32 +57,33 @@ export function QueryRefinement({
           onChange={(e) => setRefinementInput(e.target.value)}
           disabled={loading}
           placeholder="e.g. 'Make it lighter and prioritize battery life' or 'Under $1200 instead'"
-          className="bg-slate-950/80 border-slate-700/80 text-white placeholder:text-slate-500 text-sm h-11 focus:border-violet-500 rounded-xl"
+          className="bg-secondary/60 border-border text-foreground placeholder:text-muted-foreground text-sm h-11 focus-visible:ring-primary rounded-xl"
         />
 
         <Button
           type="submit"
-          disabled={loading || !refinementInput.trim()}
-          className="h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs gap-1.5 shrink-0"
+          disabled={!refinementInput.trim() || loading}
+          className="h-11 px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
         >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Refine</span>
-          <CornerDownLeft className="h-3.5 w-3.5 opacity-60 hidden sm:inline" />
+          <span className="hidden sm:inline">Apply</span>
+          <CornerDownLeft className="h-4 w-4 sm:ml-1" />
         </Button>
       </form>
 
-      {/* Quick Suggestion Chips */}
-      <div className="flex items-center gap-1.5 flex-wrap pt-1">
-        <span className="text-[11px] text-slate-400 font-medium mr-1">Quick tweaks:</span>
-        {QUICK_REFINEMENTS.map((chip) => (
+      {/* Quick refinement pill suggestions */}
+      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <span className="text-[11px] font-semibold text-muted-foreground mr-1">
+          Quick tweaks:
+        </span>
+        {QUICK_REFINEMENTS.map((tweak) => (
           <button
-            key={chip}
+            key={tweak}
             type="button"
-            onClick={() => onRefine(chip)}
             disabled={loading}
-            className="text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/60 hover:border-violet-500/40 transition-colors disabled:opacity-50"
+            onClick={() => onRefine(tweak)}
+            className="px-2.5 py-1 rounded-lg bg-secondary hover:bg-accent/80 text-muted-foreground hover:text-foreground text-xs border border-border/60 transition-colors cursor-pointer"
           >
-            {chip}
+            {tweak}
           </button>
         ))}
       </div>

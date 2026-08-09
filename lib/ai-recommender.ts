@@ -1,9 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { z } from "zod"
 import { products, getProductById, searchProductsFallback } from "./products"
-import { RecommendedProduct, RecommendationResponse, InterpretedQuery } from "./types"
+import { RecommendedProduct, RecommendationResponse, InterpretedQuery, CommercialEditorialBadge, InterpretedCriteriaItem } from "./types"
 
-// In-memory cache for API rate limit protection & instant response for repeat queries
 const queryCache = new Map<string, { response: RecommendationResponse; expiresAt: number }>()
 const CACHE_TTL_MS = 15 * 60 * 1000 // 15 minutes
 
@@ -13,6 +12,7 @@ const aiOutputSchema = z.object({
       detectedCategory: z.string().optional(),
       detectedBudget: z.number().nullable().optional(),
       detectedPriorities: z.array(z.string()).optional(),
+      inferredPreferences: z.array(z.string()).optional(),
       summaryText: z.string().optional(),
     })
     .optional(),
@@ -24,11 +24,11 @@ const aiOutputSchema = z.object({
       strengths: z.array(z.string()).optional(),
       considerations: z.array(z.string()).optional(),
       bestForBadge: z.string().optional(),
+      editorialBadge: z.enum(["Best Overall", "Best Value", "Best Performance", "Best for Portability", "Best Budget Fit"]).optional(),
     })
   ),
 })
 
-// Build a concise catalog manifest for the prompt to keep token usage low & grounded
 function getCatalogSummary() {
   return products.map((p) => ({
     id: p.id,
@@ -55,14 +55,14 @@ export async function generateRecommendations(
 
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY
 
-  // If no API key configured, use intelligent catalog fallback ranking
   if (!apiKey || apiKey.trim() === "" || apiKey === "your_api_key_here") {
     console.warn("⚠️ No valid Gemini API key found. Using heuristic catalog fallback.")
     const fallbackResults = searchProductsFallback(refinement ? `${query} ${refinement}` : query)
+    const interpreted = deriveInterpretedQuery(query, refinement)
     const fallbackResponse: RecommendationResponse = {
       recommendations: fallbackResults,
       query,
-      interpretedQuery: deriveInterpretedQuery(query, refinement),
+      interpretedQuery: interpreted,
       fallbackUsed: true,
       timestamp: new Date().toISOString(),
     }
@@ -87,20 +87,27 @@ export async function generateRecommendations(
       ? `Original query: "${previousQuery || query}". User refinement: "${refinement}". Effective intent: "${query} + ${refinement}"`
       : `User query: "${query}"`
 
-    const prompt = `You are SmartFinder, an expert AI shopping intelligence engine.
-Your task is to analyze the user's natural language request and select the BEST matching products STRICTLY from the provided verified catalog.
+    const prompt = `You are SmartFinder, an intelligent product discovery platform.
+Analyze the user's natural language request and select the BEST matching products STRICTLY from the verified catalog below.
 
-CRITICAL CONSTRAINTS:
-1. You MUST ONLY recommend products that exist in the CATALOG below. Do NOT invent new product IDs, names, or specifications.
-2. Select between 2 and 6 of the most relevant product IDs.
-3. For each recommended product:
-   - "productId": Must be the exact integer ID from the catalog.
-   - "matchScore": An integer between 70 and 99 reflecting how well it fulfills the user's budget, category, priorities, and constraints.
-   - "reason": 1 to 3 concise sentences clearly explaining WHY this specific product matches the user's stated criteria (e.g. why the GPU/battery/price matches their goal). Avoid generic filler.
-   - "strengths": 2-3 specific bullet points of why it excels for this user.
-   - "considerations": 1-2 honest potential limitations/tradeoffs to consider.
-   - "bestForBadge": A punchy 3-6 word tagline (e.g. "Best for competitive gaming", "Best battery for travel").
-4. "interpretedQuery": Extract detectedCategory, detectedBudget (integer USD or null), detectedPriorities (array of key requirements), and summaryText (1 short sentence describing the user's core intent).
+CRITICAL INSTRUCTIONS:
+1. Recommend ONLY product IDs available in the CATALOG.
+2. Select between 2 and 6 product IDs.
+3. Classify recommendations into commercial badges: "Best Overall", "Best Value", "Best Performance", "Best for Portability", or "Best Budget Fit".
+4. For each product:
+   - "productId": exact integer ID from catalog.
+   - "matchScore": integer (70-99).
+   - "editorialBadge": One of ["Best Overall", "Best Value", "Best Performance", "Best for Portability", "Best Budget Fit"].
+   - "reason": 1-2 concise, clear sentences explaining why this specific hardware fits the user's intent.
+   - "strengths": 2-3 specific bullet points.
+   - "considerations": 1-2 honest potential limitations.
+   - "bestForBadge": 3-6 word tagline.
+5. "interpretedQuery":
+   - "detectedCategory": e.g. "Laptop", "Headphones", "Smartphone", etc.
+   - "detectedBudget": integer USD max budget or null.
+   - "detectedPriorities": explicit requirements stated by user.
+   - "inferredPreferences": subtle preferences inferred from use case (e.g. "Long battery for travel").
+   - "summaryText": short intent summary.
 
 CATALOG:
 ${catalogManifest}
@@ -108,28 +115,28 @@ ${catalogManifest}
 USER REQUEST:
 ${effectiveQuery}
 
-OUTPUT FORMAT:
-Respond with ONLY a single valid raw JSON object matching this schema (no markdown, no backticks, no wrapping text):
+OUTPUT RAW JSON ONLY (no markdown, no backticks):
 {
   "interpretedQuery": {
     "detectedCategory": "Laptop",
     "detectedBudget": 2000,
-    "detectedPriorities": ["Gaming", "High Refresh Rate", "RTX Graphics"],
-    "summaryText": "High-performance gaming laptops with dedicated graphics under $2000"
+    "detectedPriorities": ["Gaming", "Dedicated GPU"],
+    "inferredPreferences": ["High refresh rate", "Adequate cooling"],
+    "summaryText": "Gaming laptops with dedicated GPU under $2000"
   },
   "recommendations": [
     {
-      "productId": 8,
-      "matchScore": 95,
-      "reason": "Top recommendation featuring an RTX 4090 GPU and 240Hz OLED display that easily powers competitive esports titles with exceptional frame rates.",
-      "strengths": ["Blazing 240Hz 0.2ms OLED panel", "RTX 4090 flagship graphics in sub-1.9kg body"],
-      "considerations": ["Higher price investment"],
-      "bestForBadge": "Best for competitive esports"
+      "productId": 6,
+      "matchScore": 96,
+      "editorialBadge": "Best Overall",
+      "reason": "Top pick combining an Intel Core i9 and RTX 4070 GPU in a premium aluminum chassis right at your $1999 budget.",
+      "strengths": ["3.5K OLED touch display", "Discrete RTX 4070 GPU"],
+      "considerations": ["Audible fans under heavy gaming load"],
+      "bestForBadge": "Best Windows laptop for creators & gaming"
     }
   ]
 }`
 
-    // Set a 10s timeout on Gemini request
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 10000)
 
@@ -137,7 +144,6 @@ Respond with ONLY a single valid raw JSON object matching this schema (no markdo
     clearTimeout(timeoutId)
 
     let rawText = result.response.text().trim()
-    // Strip possible markdown code blocks if the model included them
     rawText = rawText.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim()
 
     let parsedJson: unknown
@@ -149,31 +155,56 @@ Respond with ONLY a single valid raw JSON object matching this schema (no markdo
     }
 
     const validated = aiOutputSchema.parse(parsedJson)
+    const detectedBudget = validated.interpretedQuery?.detectedBudget
 
-    // Resolve product IDs against verified catalog in lib/products.ts
     const resolvedRecommendations: RecommendedProduct[] = []
-    for (const item of validated.recommendations) {
+    for (let i = 0; i < validated.recommendations.length; i++) {
+      const item = validated.recommendations[i]
       const product = getProductById(item.productId)
       if (product) {
+        let budgetStatus: "within-budget" | "above-budget" | "budget-flexible" = "budget-flexible"
+        let budgetDifference = 0
+        if (detectedBudget) {
+          if (product.price <= detectedBudget) {
+            budgetStatus = "within-budget"
+          } else {
+            budgetStatus = "above-budget"
+            budgetDifference = product.price - detectedBudget
+          }
+        }
+
+        let decisionScoreLabel: "Top Choice" | "Strong Fit" | "Good Alternative" = "Good Alternative"
+        if (item.matchScore >= 92) decisionScoreLabel = "Top Choice"
+        else if (item.matchScore >= 82) decisionScoreLabel = "Strong Fit"
+
+        const fallbackEditorialBadge: CommercialEditorialBadge = i === 0 ? "Best Overall" : product.price < 600 ? "Best Value" : "Best Performance"
+
         resolvedRecommendations.push({
           ...product,
           matchScore: item.matchScore,
+          editorialBadge: item.editorialBadge || fallbackEditorialBadge,
+          decisionScoreLabel,
           reason: item.reason,
           strengths: item.strengths || product.highlights.slice(0, 3),
           considerations: item.considerations || product.considerations.slice(0, 2),
           bestForBadge: item.bestForBadge || product.bestFor,
+          budgetStatus,
+          budgetDifference,
         })
       }
     }
 
-    // If Gemini returned 0 valid IDs from the catalog, fall back to heuristic
     if (resolvedRecommendations.length === 0) {
       console.warn("Gemini returned no matching catalog IDs. Falling back to heuristic.")
       const fallback = searchProductsFallback(query)
+      const interpreted = validated.interpretedQuery
+        ? buildCriteriaItems(validated.interpretedQuery)
+        : deriveInterpretedQuery(query, refinement)
+
       const res: RecommendationResponse = {
         recommendations: fallback,
         query,
-        interpretedQuery: validated.interpretedQuery || deriveInterpretedQuery(query, refinement),
+        interpretedQuery: interpreted,
         fallbackUsed: true,
         timestamp: new Date().toISOString(),
       }
@@ -181,10 +212,14 @@ Respond with ONLY a single valid raw JSON object matching this schema (no markdo
       return res
     }
 
+    const interpreted = validated.interpretedQuery
+      ? buildCriteriaItems(validated.interpretedQuery)
+      : deriveInterpretedQuery(query, refinement)
+
     const responseData: RecommendationResponse = {
       recommendations: resolvedRecommendations,
       query,
-      interpretedQuery: validated.interpretedQuery || deriveInterpretedQuery(query, refinement),
+      interpretedQuery: interpreted,
       fallbackUsed: false,
       timestamp: new Date().toISOString(),
     }
@@ -194,19 +229,73 @@ Respond with ONLY a single valid raw JSON object matching this schema (no markdo
   } catch (error: any) {
     console.error("Gemini recommendation error:", error?.message || error)
 
-    // Seamless fallback to heuristic recommendation engine
     const fallbackResults = searchProductsFallback(refinement ? `${query} ${refinement}` : query)
+    const interpreted = deriveInterpretedQuery(query, refinement)
     const fallbackResponse: RecommendationResponse = {
       recommendations: fallbackResults,
       query,
-      interpretedQuery: deriveInterpretedQuery(query, refinement),
+      interpretedQuery: interpreted,
       fallbackUsed: true,
       timestamp: new Date().toISOString(),
     }
 
-    // Cache fallback response for 2 minutes to prevent hammering a failing API
     queryCache.set(cacheKey, { response: fallbackResponse, expiresAt: Date.now() + 2 * 60 * 1000 })
     return fallbackResponse
+  }
+}
+
+function buildCriteriaItems(raw: {
+  detectedCategory?: string
+  detectedBudget?: number | null
+  detectedPriorities?: string[]
+  inferredPreferences?: string[]
+  summaryText?: string
+}): InterpretedQuery {
+  const criteriaItems: InterpretedCriteriaItem[] = []
+
+  if (raw.detectedCategory) {
+    criteriaItems.push({
+      id: "cat",
+      label: `Category: ${raw.detectedCategory}`,
+      type: "category",
+      value: raw.detectedCategory,
+    })
+  }
+
+  if (raw.detectedBudget) {
+    criteriaItems.push({
+      id: "budget",
+      label: `Budget: ≤ $${raw.detectedBudget.toLocaleString()}`,
+      type: "budget",
+      value: raw.detectedBudget,
+    })
+  }
+
+  if (raw.detectedPriorities) {
+    raw.detectedPriorities.forEach((p, idx) => {
+      criteriaItems.push({
+        id: `priority-${idx}`,
+        label: p,
+        type: "priority",
+        value: p,
+      })
+    })
+  }
+
+  if (raw.inferredPreferences) {
+    raw.inferredPreferences.forEach((pref, idx) => {
+      criteriaItems.push({
+        id: `inferred-${idx}`,
+        label: `Inferred: ${pref}`,
+        type: "inferred",
+        value: pref,
+      })
+    })
+  }
+
+  return {
+    ...raw,
+    criteriaItems,
   }
 }
 
@@ -229,19 +318,41 @@ function deriveInterpretedQuery(query: string, refinement?: string): Interpreted
   const detectedBudget = budgetMatch ? parseInt(budgetMatch[1], 10) : null
 
   const detectedPriorities: string[] = []
-  if (fullText.includes("game") || fullText.includes("gaming") || fullText.includes("gpu")) detectedPriorities.push("Gaming Performance")
-  if (fullText.includes("battery") || fullText.includes("long flight")) detectedPriorities.push("Long Battery Life")
-  if (fullText.includes("noise") || fullText.includes("anc") || fullText.includes("travel")) detectedPriorities.push("Active Noise Cancellation")
-  if (fullText.includes("camera") || fullText.includes("photo") || fullText.includes("video")) detectedPriorities.push("Camera Quality")
-  if (fullText.includes("code") || fullText.includes("coding") || fullText.includes("programming") || fullText.includes("ml")) detectedPriorities.push("Development & Workstation Power")
-  if (fullText.includes("note") || fullText.includes("student") || fullText.includes("university")) detectedPriorities.push("Note-Taking & Study")
-  if (fullText.includes("light") || fullText.includes("portable") || fullText.includes("thin")) detectedPriorities.push("Portability")
-  if (detectedBudget) detectedPriorities.push(`Under $${detectedBudget}`)
+  const inferredPreferences: string[] = []
 
-  return {
+  if (fullText.includes("game") || fullText.includes("gaming") || fullText.includes("gpu")) {
+    detectedPriorities.push("Gaming Performance")
+    inferredPreferences.push("Dedicated GPU")
+  }
+  if (fullText.includes("battery") || fullText.includes("long flight")) {
+    detectedPriorities.push("Long Battery Life")
+  }
+  if (fullText.includes("noise") || fullText.includes("anc") || fullText.includes("travel")) {
+    detectedPriorities.push("Active Noise Cancellation")
+    inferredPreferences.push("Comfortable over-ear fit")
+  }
+  if (fullText.includes("camera") || fullText.includes("photo") || fullText.includes("video")) {
+    detectedPriorities.push("Camera Quality")
+  }
+  if (fullText.includes("code") || fullText.includes("coding") || fullText.includes("programming") || fullText.includes("ml")) {
+    detectedPriorities.push("Programming Workflows")
+    inferredPreferences.push("16GB+ RAM & Fast Multithreading")
+  }
+  if (fullText.includes("note") || fullText.includes("student") || fullText.includes("university")) {
+    detectedPriorities.push("Note-Taking & Study")
+    inferredPreferences.push("Stylus Support")
+  }
+  if (fullText.includes("light") || fullText.includes("portable") || fullText.includes("thin")) {
+    detectedPriorities.push("Portability")
+  }
+
+  const raw = {
     detectedCategory,
     detectedBudget,
-    detectedPriorities: detectedPriorities.length > 0 ? detectedPriorities : ["Value & Quality"],
+    detectedPriorities: detectedPriorities.length > 0 ? detectedPriorities : ["Quality & Fit"],
+    inferredPreferences: inferredPreferences.length > 0 ? inferredPreferences : undefined,
     summaryText: `Products tailored for ${detectedPriorities.join(", ") || query}`,
   }
+
+  return buildCriteriaItems(raw)
 }

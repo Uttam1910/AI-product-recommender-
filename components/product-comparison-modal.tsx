@@ -2,18 +2,31 @@
 
 import React from "react"
 import Image from "next/image"
-import { X, Scale, Star, Sparkles, Check, AlertCircle, Trash2 } from "lucide-react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  X,
+  Scale,
+  Star,
+  Check,
+  Trash2,
+  HelpCircle,
+  TrendingUp,
+} from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { RecommendedProduct } from "@/lib/types"
+import { generateHeadToHeadComparison } from "@/lib/products"
 
-interface ProductComparisonProps {
+interface ProductComparisonModalProps {
   compareList: RecommendedProduct[]
   isOpen: boolean
   onClose: () => void
   onRemoveFromCompare: (productId: number) => void
   onClearCompare: () => void
-  onViewDetails: (product: RecommendedProduct) => void
 }
 
 export function ProductComparisonModal({
@@ -22,23 +35,32 @@ export function ProductComparisonModal({
   onClose,
   onRemoveFromCompare,
   onClearCompare,
-  onViewDetails,
-}: ProductComparisonProps) {
+}: ProductComparisonModalProps) {
   if (compareList.length === 0) return null
+
+  // Head-to-head analysis when comparing 2 or more products
+  const headToHead =
+    compareList.length >= 2
+      ? generateHeadToHeadComparison(compareList[0], compareList[1])
+      : null
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-5xl w-full max-h-[92vh] overflow-y-auto bg-slate-950 border border-slate-800 text-white p-6 rounded-2xl shadow-2xl"
+        className="w-full max-w-5xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-card border border-border text-foreground shadow-2xl"
       >
-        <DialogHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-800">
+        <DialogHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
           <div>
-            <div className="flex items-center gap-2 text-violet-400 text-xs font-semibold uppercase tracking-wider">
-              <Scale className="h-4 w-4" />
-              <span>Smart Comparison Matrix</span>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-accent text-primary">
+                <Scale className="h-4 w-4" />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                Compare & Decide
+              </span>
             </div>
-            <DialogTitle className="text-xl sm:text-2xl font-bold text-white mt-1">
+            <DialogTitle className="text-lg sm:text-2xl font-extrabold text-foreground mt-1">
               Comparing {compareList.length} {compareList.length === 1 ? "Product" : "Products"}
             </DialogTitle>
           </div>
@@ -48,20 +70,64 @@ export function ProductComparisonModal({
               variant="ghost"
               size="sm"
               onClick={onClearCompare}
-              className="text-xs text-slate-400 hover:text-red-400 hover:bg-red-500/10 gap-1"
+              className="text-xs text-muted-foreground hover:text-destructive gap-1 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Clear all
+              <span>Clear all</span>
             </Button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+              className="p-1.5 rounded-lg bg-secondary hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer border border-border/60"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
         </DialogHeader>
+
+        {/* "Why This One Over That?" Head-to-Head Decider Box */}
+        {headToHead && (
+          <div className="mt-4 p-4 rounded-2xl bg-accent/30 border border-primary/20 space-y-3">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Head-to-Head Decision Summary
+              </h4>
+            </div>
+
+            <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+              {headToHead.verdict}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {/* Product A Advantages */}
+              <div className="p-3 rounded-xl bg-card border border-border text-xs space-y-1.5">
+                <span className="font-bold text-foreground block truncate">
+                  Why choose {compareList[0].name}:
+                </span>
+                {headToHead.productAAdvantage.map((adv, i) => (
+                  <div key={i} className="flex items-start gap-1.5 text-muted-foreground">
+                    <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                    <span>{adv}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Product B Advantages */}
+              <div className="p-3 rounded-xl bg-card border border-border text-xs space-y-1.5">
+                <span className="font-bold text-foreground block truncate">
+                  Why choose {compareList[1].name}:
+                </span>
+                {headToHead.productBAdvantage.map((adv, i) => (
+                  <div key={i} className="flex items-start gap-1.5 text-muted-foreground">
+                    <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                    <span>{adv}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Matrix Grid */}
         <div className="mt-4 overflow-x-auto pb-2">
@@ -78,11 +144,11 @@ export function ProductComparisonModal({
               return (
                 <div
                   key={product.id}
-                  className="rounded-xl bg-slate-900/60 border border-slate-800 p-4 flex flex-col justify-between space-y-4"
+                  className="rounded-2xl bg-card border border-border p-4 flex flex-col justify-between space-y-4"
                 >
-                  {/* Top Card Header */}
+                  {/* Card Header */}
                   <div>
-                    <div className="relative h-36 w-full rounded-lg overflow-hidden bg-slate-950 mb-3">
+                    <div className="relative h-36 w-full rounded-xl overflow-hidden bg-secondary mb-3">
                       <Image
                         src={product.image || "/placeholder.jpg"}
                         alt={product.name}
@@ -91,112 +157,117 @@ export function ProductComparisonModal({
                       />
                       <button
                         onClick={() => onRemoveFromCompare(product.id)}
-                        className="absolute top-2 right-2 p-1 rounded-full bg-slate-900/80 hover:bg-red-900/80 text-slate-400 hover:text-red-200 backdrop-blur-md transition-colors"
+                        className="absolute top-2 right-2 p-1 rounded-full bg-black/60 hover:bg-destructive text-white backdrop-blur-md transition-colors cursor-pointer"
                         title="Remove product"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-violet-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                       {product.category}
                     </span>
-                    <h4 className="font-bold text-white text-base line-clamp-1 mt-0.5">{product.name}</h4>
+                    <h4 className="font-bold text-foreground text-sm line-clamp-1 mt-0.5">
+                      {product.name}
+                    </h4>
 
                     {/* Price & Rating */}
-                    <div className="flex items-baseline justify-between mt-2 pt-2 border-t border-slate-800/80">
-                      <span className="text-xl font-extrabold text-white">
+                    <div className="flex items-baseline justify-between mt-2 pt-2 border-t border-border">
+                      <span className="text-lg font-extrabold text-foreground">
                         ${product.price.toLocaleString()}
                       </span>
-                      <div className="flex items-center gap-1 text-amber-400 text-xs font-semibold">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <div className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
+                        <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                         <span>{product.rating.toFixed(1)}</span>
                       </div>
                     </div>
 
                     {/* Match Score Badge */}
-                    <div className="mt-2.5 flex items-center gap-1 px-2.5 py-1 rounded-md bg-violet-950/60 border border-violet-500/30 text-violet-300 text-xs font-bold w-fit">
-                      <Sparkles className="h-3 w-3 text-violet-400" />
-                      <span>{matchScore}% Match Score</span>
-                    </div>
-
-                    {/* Best For Tag */}
-                    {product.bestFor && (
-                      <div className="mt-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] text-slate-300">
-                        <span className="font-semibold text-violet-300">Best for: </span>
-                        {product.bestFor}
-                      </div>
-                    )}
-
-                    {/* Specs breakdown */}
-                    <div className="mt-4 space-y-2 text-xs">
-                      <div className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">
-                        Key Specifications
-                      </div>
-                      {specs.display && (
-                        <div className="p-2 rounded bg-slate-950/40 border border-slate-800/60">
-                          <span className="text-slate-400 block text-[10px]">Display:</span>
-                          <span className="text-slate-200">{specs.display}</span>
-                        </div>
+                    <div className="mt-2.5 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-accent-foreground text-xs font-bold w-fit">
+                      <span>{matchScore}% Fit</span>
+                      {product.editorialBadge && (
+                        <span className="text-[10px] opacity-80">· {product.editorialBadge}</span>
                       )}
-                      {specs.processor && (
-                        <div className="p-2 rounded bg-slate-950/40 border border-slate-800/60">
-                          <span className="text-slate-400 block text-[10px]">Processor:</span>
-                          <span className="text-slate-200">{specs.processor}</span>
-                        </div>
-                      )}
-                      {specs.battery && (
-                        <div className="p-2 rounded bg-slate-950/40 border border-slate-800/60">
-                          <span className="text-slate-400 block text-[10px]">Battery:</span>
-                          <span className="text-slate-200">{specs.battery}</span>
-                        </div>
-                      )}
-                      {specs.weight && (
-                        <div className="p-2 rounded bg-slate-950/40 border border-slate-800/60">
-                          <span className="text-slate-400 block text-[10px]">Weight:</span>
-                          <span className="text-slate-200">{specs.weight}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Strengths */}
-                    <div className="mt-4 space-y-1.5 text-xs">
-                      <div className="font-bold text-emerald-400 uppercase tracking-wider text-[10px] flex items-center gap-1">
-                        <Check className="h-3 w-3" />
-                        <span>Highlights</span>
-                      </div>
-                      {(product.strengths || product.highlights || []).slice(0, 2).map((st, i) => (
-                        <div key={i} className="text-slate-300 text-[11px] leading-tight">
-                          • {st}
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Limitations */}
-                    <div className="mt-3 space-y-1.5 text-xs">
-                      <div className="font-bold text-amber-400 uppercase tracking-wider text-[10px] flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" />
-                        <span>Consideration</span>
-                      </div>
-                      {(product.considerations || []).slice(0, 1).map((con, i) => (
-                        <div key={i} className="text-slate-400 text-[11px] leading-tight">
-                          • {con}
-                        </div>
-                      ))}
                     </div>
                   </div>
 
-                  {/* Bottom Action */}
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      onClose()
-                      onViewDetails(product)
-                    }}
-                    className="w-full bg-slate-800 hover:bg-violet-600 text-white text-xs font-semibold rounded-lg transition-colors"
-                  >
-                    View Details
-                  </Button>
+                  {/* Matrix Specification Rows */}
+                  <div className="space-y-2 text-xs divide-y divide-border/60">
+                    <div className="pt-2">
+                      <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                        Best For
+                      </span>
+                      <p className="font-semibold text-foreground mt-0.5 line-clamp-2">
+                        {product.bestFor}
+                      </p>
+                    </div>
+
+                    {specs.display && (
+                      <div className="pt-2">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                          Display
+                        </span>
+                        <p className="font-medium text-foreground/90 mt-0.5 line-clamp-2">
+                          {specs.display}
+                        </p>
+                      </div>
+                    )}
+
+                    {specs.processor && (
+                      <div className="pt-2">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                          Processor / Chip
+                        </span>
+                        <p className="font-medium text-foreground/90 mt-0.5 line-clamp-2">
+                          {specs.processor}
+                        </p>
+                      </div>
+                    )}
+
+                    {specs.gpu && (
+                      <div className="pt-2">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                          GPU
+                        </span>
+                        <p className="font-medium text-foreground/90 mt-0.5 line-clamp-2">
+                          {specs.gpu}
+                        </p>
+                      </div>
+                    )}
+
+                    {specs.battery && (
+                      <div className="pt-2">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                          Battery Life
+                        </span>
+                        <p className="font-medium text-foreground/90 mt-0.5 line-clamp-2">
+                          {specs.battery}
+                        </p>
+                      </div>
+                    )}
+
+                    {specs.weight && (
+                      <div className="pt-2">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block">
+                          Weight
+                        </span>
+                        <p className="font-medium text-foreground/90 mt-0.5">
+                          {specs.weight}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Highlights */}
+                    <div className="pt-2">
+                      <span className="text-[10px] font-bold uppercase text-muted-foreground block mb-1">
+                        Top Strength
+                      </span>
+                      <div className="flex items-start gap-1.5 text-xs text-foreground/90">
+                        <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">{product.highlights[0]}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )
             })}
@@ -225,23 +296,25 @@ export function FloatingCompareBar({
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-11/12 max-w-2xl animate-in fade-in slide-in-from-bottom-6 duration-300">
-      <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-slate-900/95 border border-violet-500/40 shadow-2xl shadow-violet-950/40 backdrop-blur-xl">
-        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto">
+      <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-card/95 border border-border shadow-2xl backdrop-blur-xl">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 shrink-0">
-            <Scale className="h-4 w-4 text-violet-400" />
-            <span className="text-xs font-bold text-white hidden sm:inline">Compare ({compareList.length}/3):</span>
+            <Scale className="h-4 w-4 text-primary" />
+            <span className="text-xs font-bold text-foreground hidden sm:inline">
+              Compare ({compareList.length}/3):
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
             {compareList.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-200"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-secondary text-xs text-foreground font-medium border border-border/80"
               >
-                <span className="max-w-[100px] truncate font-medium">{p.name}</span>
+                <span className="max-w-[100px] truncate">{p.name}</span>
                 <button
                   onClick={() => onRemoveFromCompare(p.id)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
                   aria-label={`Remove ${p.name}`}
                 >
                   <X className="h-3 w-3" />
@@ -255,13 +328,13 @@ export function FloatingCompareBar({
           <Button
             size="sm"
             onClick={onOpenCompare}
-            className="bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold rounded-xl shadow-md shadow-violet-600/30 px-4"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold rounded-xl shadow-xs px-4 cursor-pointer"
           >
-            Compare Now
+            Decide Now
           </Button>
           <button
             onClick={onClearCompare}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg transition-colors cursor-pointer"
             title="Clear comparison"
           >
             <X className="h-4 w-4" />

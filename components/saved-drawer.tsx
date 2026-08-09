@@ -32,17 +32,17 @@ export function SavedDrawer({
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-md bg-slate-950 border-l border-slate-800 text-white p-6 flex flex-col justify-between"
+        className="w-full sm:max-w-md bg-card border-l border-border text-foreground p-6 flex flex-col justify-between"
       >
         {/* Header */}
         <div>
-          <SheetHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-800">
+          <SheetHeader className="flex flex-row items-center justify-between pb-4 border-b border-border">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-indigo-600/20 text-indigo-400">
-                <Bookmark className="h-5 w-5" />
+              <div className="p-1.5 rounded-lg bg-accent text-primary">
+                <Bookmark className="h-4 w-4" />
               </div>
-              <SheetTitle className="text-lg font-bold text-white">
-                Saved Products ({savedProducts.length})
+              <SheetTitle className="text-base sm:text-lg font-bold text-foreground">
+                Saved Items ({savedProducts.length})
               </SheetTitle>
             </div>
 
@@ -51,10 +51,10 @@ export function SavedDrawer({
                 variant="ghost"
                 size="sm"
                 onClick={onClearAllSaved}
-                className="text-xs text-slate-400 hover:text-red-400 hover:bg-red-500/10 gap-1"
+                className="text-xs text-muted-foreground hover:text-destructive gap-1 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear
+                <span>Clear</span>
               </Button>
             )}
           </SheetHeader>
@@ -63,12 +63,14 @@ export function SavedDrawer({
           <div className="mt-4 space-y-3 overflow-y-auto max-h-[70vh] pr-1">
             {savedProducts.length === 0 ? (
               <div className="py-16 text-center space-y-3">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 border border-slate-800 text-slate-500">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary border border-border text-muted-foreground">
                   <Bookmark className="h-6 w-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-slate-300">No saved products yet</h4>
-                <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                  Click the bookmark icon on any product card to save it for later review or comparison.
+                <h4 className="text-sm font-semibold text-foreground">
+                  No saved products yet
+                </h4>
+                <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                  Click the bookmark icon on any product card to save it for later review or head-to-head comparison.
                 </p>
               </div>
             ) : (
@@ -77,9 +79,9 @@ export function SavedDrawer({
                 return (
                   <div
                     key={product.id}
-                    className="flex gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors"
+                    className="flex gap-3 p-3 rounded-2xl bg-secondary/50 border border-border hover:border-primary/40 transition-colors text-left"
                   >
-                    <div className="relative h-20 w-20 rounded-lg overflow-hidden bg-slate-950 shrink-0">
+                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-secondary shrink-0">
                       <Image
                         src={product.image || "/placeholder.jpg"}
                         alt={product.name}
@@ -91,12 +93,12 @@ export function SavedDrawer({
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex items-start justify-between gap-1">
-                          <h5 className="font-bold text-white text-sm line-clamp-1">
+                          <h5 className="font-bold text-foreground text-sm line-clamp-1">
                             {product.name}
                           </h5>
                           <button
                             onClick={() => onRemoveSaved(product.id)}
-                            className="text-slate-500 hover:text-red-400 p-1"
+                            className="text-muted-foreground hover:text-destructive p-1 cursor-pointer"
                             title="Remove item"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -104,12 +106,12 @@ export function SavedDrawer({
                         </div>
 
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs font-bold text-violet-400">
+                          <span className="text-xs font-bold text-foreground">
                             ${product.price.toLocaleString()}
                           </span>
-                          <span className="text-slate-600 text-xs">•</span>
-                          <div className="flex items-center text-amber-400 text-xs">
-                            <Star className="h-3 w-3 fill-amber-400 mr-0.5" />
+                          <span className="text-muted-foreground text-xs">•</span>
+                          <div className="flex items-center text-amber-500 text-xs font-semibold">
+                            <Star className="h-3 w-3 fill-amber-500 mr-0.5" />
                             <span>{product.rating.toFixed(1)}</span>
                           </div>
                         </div>
@@ -121,14 +123,14 @@ export function SavedDrawer({
                           variant="outline"
                           size="sm"
                           onClick={() => onToggleCompare(product)}
-                          className={`h-7 px-2 text-[11px] font-medium rounded-lg border ${
+                          className={`h-7 px-2.5 text-[11px] font-medium rounded-lg border-border cursor-pointer ${
                             comparing
-                              ? "bg-violet-950/60 border-violet-500 text-violet-200"
-                              : "bg-slate-950 border-slate-800 text-slate-300 hover:text-white"
+                              ? "bg-accent text-accent-foreground border-primary/40"
+                              : "bg-card text-muted-foreground hover:text-foreground"
                           }`}
                         >
                           <Scale className="h-3 w-3 mr-1" />
-                          {comparing ? "Comparing" : "Compare"}
+                          <span>{comparing ? "Comparing" : "Compare"}</span>
                         </Button>
 
                         <Button
@@ -137,7 +139,7 @@ export function SavedDrawer({
                             onClose()
                             onViewDetails(product)
                           }}
-                          className="h-7 px-2 text-[11px] font-medium rounded-lg bg-violet-600 hover:bg-violet-500 text-white gap-1"
+                          className="h-7 px-2.5 text-[11px] font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 gap-1 cursor-pointer"
                         >
                           <span>Details</span>
                           <ArrowRight className="h-3 w-3" />
@@ -152,10 +154,10 @@ export function SavedDrawer({
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-slate-800">
+        <div className="pt-4 border-t border-border">
           <Button
             onClick={onClose}
-            className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl"
+            className="w-full bg-secondary hover:bg-secondary/80 text-foreground border border-border rounded-xl cursor-pointer"
           >
             Close
           </Button>
