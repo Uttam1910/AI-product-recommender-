@@ -1,304 +1,497 @@
 "use client"
 
-import React from "react"
+import React, { useState, useEffect, useMemo, useCallback } from "react"
+import { Header } from "@/components/header"
+import { HeroSearch } from "@/components/hero-search"
+import { LoadingState } from "@/components/loading-state"
+import { QuerySummary } from "@/components/query-summary"
+import { FilterSortBar } from "@/components/filter-sort-bar"
+import { ProductCard } from "@/components/product-card"
+import { ProductDetailsModal } from "@/components/product-details-modal"
+import { ProductComparisonModal, FloatingCompareBar } from "@/components/product-comparison-modal"
+import { QueryRefinement } from "@/components/query-refinement"
+import { SavedDrawer } from "@/components/saved-drawer"
+import { NoResultsState } from "@/components/no-results-state"
+import { ErrorState } from "@/components/error-state"
+import { getAllCategories } from "@/lib/products"
+import {
+  RecommendedProduct,
+  InterpretedQuery,
+  RecommendationResponse,
+  FilterState,
+  SortOption,
+} from "@/lib/types"
+import { Sparkles, ShieldCheck, Zap, Layers, RefreshCw } from "lucide-react"
 
-import { useState, useCallback } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card } from "@/components/ui/card"
-import { Loader2, Sparkles, TrendingUp, Search, Star, ShoppingCart } from "lucide-react"
-import Image from "next/image"
+const LOCAL_STORAGE_RECENT = "smartfinder_recent_searches_v2"
+const LOCAL_STORAGE_SAVED = "smartfinder_saved_products_v2"
 
-interface Product {
-  id: number
-  name: string
-  category: string
-  price: number
-  image: string
-  rating: number
-  specs: string
+const INITIAL_FILTERS: FilterState = {
+  category: "All",
+  minPrice: 0,
+  maxPrice: 10000,
+  minRating: 0,
+  minMatchScore: 0,
 }
 
-interface RecommendedProduct extends Product {
-  reason?: string
-  matchScore?: number
-}
-
-function useDebounce<T extends (...args: unknown[]) => unknown>(callback: T, delay: number) {
-  const timeoutRef = React.useRef<NodeJS.Timeout>()
-
-  return React.useCallback(
-    (...args: unknown[]) => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current)
-      }
-      timeoutRef.current = setTimeout(() => {
-        callback(...args)
-      }, delay)
-    },
-    [callback, delay],
-  ) as T
-}
-
-export default function Home() {
+export default function SmartFinderApp() {
+  // Search & Recommendations State
   const [query, setQuery] = useState("")
+  const [activeSearchQuery, setActiveSearchQuery] = useState("")
   const [recommendations, setRecommendations] = useState<RecommendedProduct[]>([])
+  const [interpretedQuery, setInterpretedQuery] = useState<InterpretedQuery | undefined>(undefined)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [retryAfter, setRetryAfter] = useState<number | null>(null)
+  const [fallbackUsed, setFallbackUsed] = useState(false)
 
-  const handleRecommend = useCallback(async () => {
-    if (!query.trim()) {
-      setError("Please enter what you're looking for")
-      return
-    }
+  // Local Storage State
+  const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [savedProducts, setSavedProducts] = useState<RecommendedProduct[]>([])
 
-    if (retryAfter) {
-      setError(`Please wait ${retryAfter} seconds before trying again`)
-      return
-    }
+  // Interaction Modals & Drawers
+  const [compareList, setCompareList] = useState<RecommendedProduct[]>([])
+  const [selectedProduct, setSelectedProduct] = useState<RecommendedProduct | null>(null)
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+  const [isCompareOpen, setIsCompareOpen] = useState(false)
+  const [isSavedOpen, setIsSavedOpen] = useState(false)
 
-    setLoading(true)
-    setError("")
-    setRecommendations([])
+  // Filtering & Sorting State
+  const [filterState, setFilterState] = useState<FilterState>(INITIAL_FILTERS)
+  const [sortBy, setSortBy] = useState<SortOption>("best-match")
 
+  const categories = useMemo(() => getAllCategories(), [])
+
+  // Hydrate from localStorage on mount
+  useEffect(() => {
     try {
-      const response = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
-      })
+      const storedRecent = localStorage.getItem(LOCAL_STORAGE_RECENT)
+      if (storedRecent) {
+        setRecentSearches(JSON.parse(storedRecent))
+      }
+      const storedSaved = localStorage.getItem(LOCAL_STORAGE_SAVED)
+      if (storedSaved) {
+        setSavedProducts(JSON.parse(storedSaved))
+      }
+    } catch (e) {
+      console.warn("Could not load state from localStorage:", e)
+    }
+  }, [])
 
-      if (!response.ok) {
-        const errorData = await response.json()
+  // Save recent searches to localStorage
+  const saveRecentSearch = useCallback((newQuery: string) => {
+    setRecentSearches((prev) => {
+      const filtered = prev.filter((item) => item.toLowerCase() !== newQuery.toLowerCase())
+      const updated = [newQuery, ...filtered].slice(0, 8)
+      try {
+        localStorage.setItem(LOCAL_STORAGE_RECENT, JSON.stringify(updated))
+      } catch (e) {
+        console.warn("Failed to write recent searches to localStorage", e)
+      }
+      return updated
+    })
+  }, [])
 
-        if (response.status === 429) {
-          setError(errorData.error || "Rate limited. Please wait before trying again.")
-          setRetryAfter(10)
-          const countdown = setInterval(() => {
-            setRetryAfter((prev) => {
-              if (prev === null || prev <= 1) {
-                clearInterval(countdown)
-                return null
-              }
-              return prev - 1
-            })
-          }, 1000)
-          return
-        }
+  // Save product toggle with localStorage
+  const handleToggleSave = useCallback((product: RecommendedProduct) => {
+    setSavedProducts((prev) => {
+      const exists = prev.some((p) => p.id === product.id)
+      let updated: RecommendedProduct[]
+      if (exists) {
+        updated = prev.filter((p) => p.id !== product.id)
+      } else {
+        updated = [product, ...prev]
+      }
+      try {
+        localStorage.setItem(LOCAL_STORAGE_SAVED, JSON.stringify(updated))
+      } catch (e) {
+        console.warn("Failed to write saved products to localStorage", e)
+      }
+      return updated
+    })
+  }, [])
 
-        throw new Error(errorData.error || "Failed to get recommendations")
+  const handleClearAllSaved = useCallback(() => {
+    setSavedProducts([])
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_SAVED)
+    } catch (e) {
+      console.warn("Failed to clear saved products", e)
+    }
+  }, [])
+
+  const handleClearRecentSearches = useCallback(() => {
+    setRecentSearches([])
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_RECENT)
+    } catch (e) {
+      console.warn("Failed to clear recent searches", e)
+    }
+  }, [])
+
+  // Execute recommendation search
+  const handleSearch = useCallback(
+    async (targetQuery?: string, refinementText?: string) => {
+      const searchQuery = (targetQuery || query).trim()
+      if (!searchQuery) {
+        setError("Please enter a query describing what you're looking for.")
+        return
       }
 
-      const data = await response.json()
-      setRecommendations(data.recommendations || [])
-      setRetryAfter(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }, [query, retryAfter])
+      setLoading(true)
+      setError("")
 
-  const debouncedRecommend = useDebounce(handleRecommend, 500)
+      try {
+        const payload: { query: string; refinement?: string; previousQuery?: string } = {
+          query: searchQuery,
+        }
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !loading && !retryAfter) {
-      handleRecommend()
+        if (refinementText) {
+          payload.refinement = refinementText
+          payload.previousQuery = activeSearchQuery || searchQuery
+        }
+
+        const response = await fetch("/api/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}))
+          throw new Error(errJson.error || `Search failed with status ${response.status}`)
+        }
+
+        const data: RecommendationResponse = await response.json()
+        setRecommendations(data.recommendations || [])
+        setInterpretedQuery(data.interpretedQuery)
+        setFallbackUsed(Boolean(data.fallbackUsed))
+        setActiveSearchQuery(searchQuery)
+        saveRecentSearch(searchQuery)
+
+        // Reset category filter on brand new search
+        setFilterState(INITIAL_FILTERS)
+        setSortBy("best-match")
+      } catch (err: any) {
+        console.error("Search failed:", err)
+        setError(err?.message || "Failed to retrieve recommendations. Please try again.")
+      } finally {
+        setLoading(false)
+      }
+    },
+    [query, activeSearchQuery, saveRecentSearch]
+  )
+
+  // Compare List management
+  const handleToggleCompare = useCallback((product: RecommendedProduct) => {
+    setCompareList((prev) => {
+      const exists = prev.some((p) => p.id === product.id)
+      if (exists) {
+        return prev.filter((p) => p.id !== product.id)
+      }
+      if (prev.length >= 3) {
+        // Replace oldest or cap at 3
+        return [...prev.slice(1), product]
+      }
+      return [...prev, product]
+    })
+  }, [])
+
+  const handleRemoveFromCompare = useCallback((productId: number) => {
+    setCompareList((prev) => prev.filter((p) => p.id !== productId))
+  }, [])
+
+  const handleClearCompare = useCallback(() => {
+    setCompareList([])
+  }, [])
+
+  // Product Details Modal
+  const handleViewDetails = useCallback((product: RecommendedProduct) => {
+    setSelectedProduct(product)
+    setIsDetailsOpen(true)
+  }, [])
+
+  // Filter & Sort Calculation
+  const isFiltered = useMemo(() => {
+    return (
+      filterState.category !== "All" ||
+      filterState.maxPrice < 10000 ||
+      filterState.minRating > 0 ||
+      filterState.minMatchScore > 0
+    )
+  }, [filterState])
+
+  const filteredAndSortedRecommendations = useMemo(() => {
+    let result = [...recommendations]
+
+    // Category filter
+    if (filterState.category !== "All") {
+      result = result.filter(
+        (p) => p.category.toLowerCase() === filterState.category.toLowerCase()
+      )
     }
+
+    // Price filter
+    if (filterState.maxPrice < 10000) {
+      result = result.filter((p) => p.price <= filterState.maxPrice)
+    }
+
+    // Rating filter
+    if (filterState.minRating > 0) {
+      result = result.filter((p) => p.rating >= filterState.minRating)
+    }
+
+    // Sorting
+    result.sort((a, b) => {
+      if (sortBy === "best-match") {
+        return (b.matchScore || 0) - (a.matchScore || 0) || b.rating - a.rating
+      }
+      if (sortBy === "match-score-desc") {
+        return (b.matchScore || 0) - (a.matchScore || 0)
+      }
+      if (sortBy === "price-asc") {
+        return a.price - b.price
+      }
+      if (sortBy === "price-desc") {
+        return b.price - a.price
+      }
+      if (sortBy === "rating-desc") {
+        return b.rating - a.rating
+      }
+      return 0
+    })
+
+    return result
+  }, [recommendations, filterState, sortBy])
+
+  const hasResults = recommendations.length > 0
+  const isSavedProduct = useCallback(
+    (id: number) => savedProducts.some((p) => p.id === id),
+    [savedProducts]
+  )
+  const isComparingProduct = useCallback(
+    (id: number) => compareList.some((p) => p.id === id),
+    [compareList]
+  )
+
+  const handleResetToDiscover = () => {
+    setQuery("")
+    setActiveSearchQuery("")
+    setRecommendations([])
+    setInterpretedQuery(undefined)
+    setError("")
+    setFilterState(INITIAL_FILTERS)
   }
 
   return (
-    <main className="min-h-screen bg-linear-to-br from-slate-950 via-slate-900 to-slate-950">
-      {/* Header */}
-      <header className="border-b border-slate-800/50 bg-slate-900/50 backdrop-blur-xl sticky top-0 z-50">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-linear-to-br from-violet-500 to-violet-600 p-2.5 shadow-lg shadow-violet-500/20">
-              <Sparkles className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white">SmartFinder</h1>
-              <p className="mt-0.5 text-sm text-slate-400">AI-powered product discovery powered by Google Gemini</p>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-violet-500/30 selection:text-white">
+      {/* Sticky Header */}
+      <Header
+        savedCount={savedProducts.length}
+        compareCount={compareList.length}
+        onOpenSaved={() => setIsSavedOpen(true)}
+        onOpenCompare={() => setIsCompareOpen(true)}
+        onResetToDiscover={handleResetToDiscover}
+      />
 
       {/* Main Content */}
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        {/* Search Section */}
-        <div className="mb-16 space-y-6">
-          <div className="space-y-3">
-            <label htmlFor="search" className="block text-sm font-semibold text-slate-200">
-              What are you looking for?
-            </label>
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-                <Input
-                  id="search"
-                  type="text"
-                  placeholder="e.g., 'gaming laptop under $1500', 'wireless earbuds with noise cancellation', 'budget phone'"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  disabled={loading || retryAfter !== null}
-                  className="pl-12 h-12 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 focus:border-violet-500 focus:ring-violet-500/20"
+      <main className="flex-1 pb-24">
+        {/* Hero & Search Box Section */}
+        <HeroSearch
+          query={query}
+          onQueryChange={setQuery}
+          onSearch={(custom) => handleSearch(custom)}
+          loading={loading}
+          recentSearches={recentSearches}
+          onSelectRecentSearch={(q) => {
+            setQuery(q)
+            handleSearch(q)
+          }}
+          onClearRecentSearches={handleClearRecentSearches}
+          isResultsView={hasResults || loading}
+        />
+
+        {/* Results Container */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6">
+          {/* Loading State */}
+          {loading && <LoadingState />}
+
+          {/* Error State */}
+          {!loading && error && (
+            <ErrorState error={error} onRetry={() => handleSearch()} />
+          )}
+
+          {/* No Results from Search State */}
+          {!loading && !error && activeSearchQuery && recommendations.length === 0 && (
+            <NoResultsState
+              query={activeSearchQuery}
+              onSelectSuggestion={(sug) => {
+                setQuery(sug)
+                handleSearch(sug)
+              }}
+              onResetSearch={handleResetToDiscover}
+            />
+          )}
+
+          {/* Recommendation Results Presentation */}
+          {!loading && !error && hasResults && (
+            <div className="space-y-6 animate-in fade-in duration-500">
+              {/* Query Summary & Interpreted Constraints */}
+              <QuerySummary
+                query={activeSearchQuery}
+                interpretedQuery={interpretedQuery}
+                totalResults={filteredAndSortedRecommendations.length}
+                fallbackUsed={fallbackUsed}
+              />
+
+              {/* Refinement, Filter & Sort Controls */}
+              <FilterSortBar
+                categories={categories}
+                filterState={filterState}
+                onFilterChange={(newFilters) =>
+                  setFilterState((prev) => ({ ...prev, ...newFilters }))
+                }
+                onResetFilters={() => setFilterState(INITIAL_FILTERS)}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                isFiltered={isFiltered}
+              />
+
+              {/* Empty filtered results */}
+              {filteredAndSortedRecommendations.length === 0 ? (
+                <div className="py-12 text-center rounded-2xl bg-slate-900/40 border border-slate-800 space-y-3">
+                  <p className="text-sm font-semibold text-slate-300">
+                    No products match the selected filters.
+                  </p>
+                  <button
+                    onClick={() => setFilterState(INITIAL_FILTERS)}
+                    className="text-xs text-violet-400 hover:underline font-medium"
+                  >
+                    Clear active filters
+                  </button>
+                </div>
+              ) : (
+                /* Product Cards Grid */
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredAndSortedRecommendations.map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onViewDetails={handleViewDetails}
+                      onToggleCompare={handleToggleCompare}
+                      isComparing={isComparingProduct(product.id)}
+                      onToggleSave={handleToggleSave}
+                      isSaved={isSavedProduct(product.id)}
+                      index={index}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Conversational Query Refinement Bar */}
+              <div className="pt-6">
+                <QueryRefinement
+                  currentQuery={activeSearchQuery}
+                  onRefine={(refinement) => handleSearch(activeSearchQuery, refinement)}
+                  loading={loading}
                 />
               </div>
-              <Button
-                onClick={handleRecommend}
-                disabled={loading || retryAfter !== null}
-                className="gap-2 px-8 h-12 font-semibold bg-linear-to-r from-violet-500 to-violet-600 hover:from-violet-600 hover:to-violet-700 text-white shadow-lg shadow-violet-500/20"
-                size="lg"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    <span className="hidden sm:inline">Searching</span>
-                  </>
-                ) : retryAfter ? (
-                  <>
-                    <span className="hidden sm:inline">Wait {retryAfter}s</span>
-                    <span className="sm:hidden">{retryAfter}s</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-5 w-5" />
-                    <span className="hidden sm:inline">Find</span>
-                  </>
-                )}
-              </Button>
             </div>
-          </div>
-          {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300 backdrop-blur-sm">
-              <p className="font-medium">Error</p>
-              <p className="mt-1">{error}</p>
+          )}
+
+          {/* Initial Discover / Empty State with Feature Highlights */}
+          {!loading && !activeSearchQuery && !error && (
+            <div className="mt-8 rounded-3xl border border-slate-800/80 bg-linear-to-b from-slate-900/40 via-slate-900/20 to-slate-950 p-8 sm:p-12 text-center backdrop-blur-md">
+              <div className="max-w-2xl mx-auto space-y-3">
+                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                  How SmartFinder AI Works
+                </h3>
+                <p className="text-slate-400 text-xs sm:text-sm">
+                  We bridge your natural shopping questions with strict, verified product specifications.
+                </p>
+              </div>
+
+              {/* 3 Value Props */}
+              <div className="grid sm:grid-cols-3 gap-4 mt-8 max-w-4xl mx-auto text-left">
+                <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/90 space-y-2">
+                  <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-400 w-fit">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <h4 className="font-bold text-white text-sm">Transparent Match Reasoning</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Understand why each item is suggested with concise, spec-grounded rationales.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/90 space-y-2">
+                  <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 w-fit">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <h4 className="font-bold text-white text-sm">Zero Hallucinations</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Recommendations are anchored to real hardware specs, pricing, and genuine product data.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/90 space-y-2">
+                  <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 w-fit">
+                    <Layers className="h-5 w-5" />
+                  </div>
+                  <h4 className="font-bold text-white text-sm">Side-by-Side Comparison</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Compare 2–3 products side-by-side on display, battery, processor, and trade-offs.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
+      </main>
 
-        {/* Results Section */}
-        {recommendations.length > 0 && (
-          <div className="space-y-8 animate-in fade-in duration-500">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-6 w-6 text-violet-400" />
-                <h2 className="text-2xl font-bold text-white">Recommended for you</h2>
-              </div>
-              <span className="ml-auto text-sm font-medium text-slate-400 bg-slate-800/50 px-3 py-1 rounded-full">
-                {recommendations.length} results
-              </span>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {recommendations.map((product, index) => (
-                <Card
-                  key={product.id}
-                  className="group flex flex-col gap-4 p-0 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-violet-500/10 hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-4 bg-slate-800/50 border-slate-700/50 hover:border-violet-500/50 backdrop-blur-sm"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  {/* Product Image */}
-                  <div className="relative h-48 w-full overflow-hidden bg-slate-900">
-                    <Image
-                      src={product.image || "/placeholder.svg"}
-                      alt={product.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-slate-900 via-transparent to-transparent" />
-                    {product.matchScore && (
-                      <div className="absolute top-3 right-3 bg-violet-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                        {product.matchScore}% match
-                      </div>
-                    )}
-                  </div>
+      {/* Product Details Modal */}
+      <ProductDetailsModal
+        product={selectedProduct}
+        isOpen={isDetailsOpen}
+        onClose={() => {
+          setIsDetailsOpen(false)
+          setSelectedProduct(null)
+        }}
+        onToggleCompare={handleToggleCompare}
+        isComparing={selectedProduct ? isComparingProduct(selectedProduct.id) : false}
+        onToggleSave={handleToggleSave}
+        isSaved={selectedProduct ? isSavedProduct(selectedProduct.id) : false}
+      />
 
-                  {/* Product Info */}
-                  <div className="flex flex-col gap-4 p-5">
-                    <div className="flex-1">
-                      <p className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-2">
-                        {product.category}
-                      </p>
-                      <h3 className="font-bold text-white line-clamp-2 text-lg">{product.name}</h3>
-                      <p className="text-xs text-slate-400 mt-2">{product.specs}</p>
-                    </div>
+      {/* Product Comparison Matrix Modal */}
+      <ProductComparisonModal
+        compareList={compareList}
+        isOpen={isCompareOpen}
+        onClose={() => setIsCompareOpen(false)}
+        onRemoveFromCompare={handleRemoveFromCompare}
+        onClearCompare={handleClearCompare}
+        onViewDetails={handleViewDetails}
+      />
 
-                    {/* Rating */}
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-4 w-4 ${
-                            i < Math.floor(product.rating) ? "fill-yellow-400 text-yellow-400" : "text-slate-600"
-                          }`}
-                        />
-                      ))}
-                      <span className="text-xs text-slate-400 ml-1">({product.rating})</span>
-                    </div>
+      {/* Floating Bottom Comparison Drawer Bar */}
+      <FloatingCompareBar
+        compareList={compareList}
+        onOpenCompare={() => setIsCompareOpen(true)}
+        onClearCompare={handleClearCompare}
+        onRemoveFromCompare={handleRemoveFromCompare}
+      />
 
-                    {/* Price */}
-                    <div className="flex items-baseline gap-2 pt-2 border-t border-slate-700/50">
-                      <span className="text-3xl font-bold text-violet-400">${product.price}</span>
-                      <span className="text-xs text-slate-500">USD</span>
-                    </div>
-
-                    {/* Reason */}
-                    {product.reason && (
-                      <p className="text-xs text-slate-300 leading-relaxed italic bg-slate-900/50 p-3 rounded-lg border-l-2 border-violet-500/50">
-                        "{product.reason}"
-                      </p>
-                    )}
-
-                    {/* CTA Button */}
-                    <Button className="w-full gap-2 bg-violet-500 hover:bg-violet-600 text-white font-semibold mt-2">
-                      <ShoppingCart className="h-4 w-4" />
-                      View Details
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!loading && recommendations.length === 0 && query && (
-          <div className="rounded-xl border border-slate-700/50 bg-slate-800/30 p-12 text-center backdrop-blur-sm">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-700/50">
-              <Search className="h-8 w-8 text-slate-400" />
-            </div>
-            <p className="text-slate-300 font-medium">No products found</p>
-            <p className="text-slate-400 text-sm mt-2">Try a different search query or be more specific</p>
-          </div>
-        )}
-
-        {!loading && recommendations.length === 0 && !query && (
-          <div className="rounded-xl border border-dashed border-slate-700/50 bg-linear-to-br from-slate-800/30 to-slate-900/30 p-16 text-center backdrop-blur-sm">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-linear-to-br from-violet-500/20 to-violet-600/20">
-              <Sparkles className="h-10 w-10 text-violet-400" />
-            </div>
-            <h3 className="text-2xl font-bold text-white">Start discovering products</h3>
-            <p className="mt-3 text-slate-400 max-w-md mx-auto">
-              Enter what you're looking for and let our AI-powered engine find the perfect matches tailored to your
-              needs
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2 justify-center">
-              {["Gaming laptop", "Budget phone", "Wireless headphones", "Tablet"].map((suggestion) => (
-                <button
-                  key={suggestion}
-                  onClick={() => setQuery(suggestion)}
-                  className="px-4 py-2 text-sm bg-slate-700/50 hover:bg-slate-700 text-slate-200 rounded-lg transition-colors"
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </main>
+      {/* Saved Products Drawer */}
+      <SavedDrawer
+        savedProducts={savedProducts}
+        isOpen={isSavedOpen}
+        onClose={() => setIsSavedOpen(false)}
+        onRemoveSaved={(id) => {
+          setSavedProducts((prev) => prev.filter((p) => p.id !== id))
+        }}
+        onClearAllSaved={handleClearAllSaved}
+        onViewDetails={handleViewDetails}
+        onToggleCompare={handleToggleCompare}
+        isComparing={isComparingProduct}
+      />
+    </div>
   )
 }
